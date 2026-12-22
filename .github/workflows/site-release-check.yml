@@ -29,6 +29,8 @@ jobs:
         run: node --test tools/site/holiday.test.mjs
       - name: Phone copy names JJ (guards the 2026-11-13 merge revert)
         run: node --test tools/site/jj-copy.test.mjs
+      - name: Opening JJ never asks for the microphone (consent guard, with must-fail controls)
+        run: node --test tools/site/jj-consent.test.mjs
       - name: Review ask and page copy; the QR code reads back as the review link
         run: node --test tools/site/content.test.mjs && node tools/site/reviews.browser.mjs
       - name: Analytics sends clean values, from the public host only (with must-fail controls)
