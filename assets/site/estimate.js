@@ -30,6 +30,7 @@
   var attempted = false;
   var busy = false;
   var errorKey = {};
+  var summaryShows = '';     // the messages the open summary lists
   var failedShown = false;   // the failure banner is up (carried over by the draft)
   var sentDone = false;      // a request was captured: nothing more to save
   var langTouched = false;   // the visitor picked a preferred language themselves
@@ -92,7 +93,7 @@
     // "input" only: "change" also fires when a refused send moves focus, and would wipe its errors.
     el.addEventListener('input', function () {
       if (!el.value.trim()) setError(id, ''); else if (errorKey[id] || attempted) check(id);
-      trimSummary();
+      syncSummary();
     });
     el.addEventListener('blur', function () { if (el.value.trim()) check(id); });
   });
@@ -112,27 +113,28 @@
     return body;
   }
   function showSummary(ids, quiet) {
+    summaryShows = ids.map(function (id) { return errorKey[id]; }).join();
     if (!ids.length) { summary.hidden = true; summary.innerHTML = ''; summary.removeAttribute('role'); return; }
     var body = banner(summary, 'error');
     var h = document.createElement('h2'); h.textContent = t('sum.h'); body.appendChild(h);
     var ul = document.createElement('ul');
     ids.forEach(function (id) {
       var li = document.createElement('li'); var a = document.createElement('a');
-      a.href = '#' + id; a.textContent = t(errorKey[id]); li.setAttribute('data-for', id); li.appendChild(a); ul.appendChild(li);
+      a.href = '#' + id; a.textContent = t(errorKey[id]); li.appendChild(a); ul.appendChild(li);
     });
     body.appendChild(ul);
     summary.hidden = false;
     if (!quiet) summary.focus();
   }
-  // Fixed fields leave the red summary, and it closes with the last one. The page scrolls by the
-  // height that went away, so the field being typed in stays where it is.
-  function trimSummary() {
+  // While it is open, the red summary always says what the fields say: fixed or emptied fields leave
+  // it, an error that comes back returns to it, and it closes only when no field is in error. The
+  // page scrolls by the height that changed, so the field being typed in stays where it is.
+  function syncSummary() {
     if (summary.hidden) return;
-    var done = Array.prototype.filter.call(summary.querySelectorAll('li'), function (li) { return !errorKey[li.getAttribute('data-for')]; });
-    if (!done.length) return;
+    var now = Object.keys(rules).filter(function (id) { return !!errorKey[id]; });
+    if (now.map(function (id) { return errorKey[id]; }).join() === summaryShows) return;
     var field = document.activeElement, before = field.getBoundingClientRect().top;
-    done.forEach(function (li) { li.remove(); });
-    if (!summary.querySelector('li')) showSummary([]);
+    showSummary(now, true);
     var moved = field.getBoundingClientRect().top - before;
     if (moved) window.scrollBy({ top: moved, behavior: 'instant' });
   }

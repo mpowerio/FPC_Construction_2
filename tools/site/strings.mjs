@@ -385,12 +385,16 @@ const REVIEW_ASK = {
   en: {
     'reviews.ask.h': 'Are you an FPC customer?',
     'reviews.ask.p': 'An honest Google review helps your neighbors in the CSRA decide who to call. You will need a Google account.',
+    'reviews.x': 'Share FPC on X',
+    'reviews.x.text': 'FPC Construction, North Augusta, SC. Septic, concrete and site work across the CSRA.',
     'reviews.qr': 'Or scan with a phone camera.',
     'reviews.qr.alt': 'QR code that opens the FPC Construction review page on Google',
   },
   es: {
     'reviews.ask.h': '¿Ya es cliente de FPC?',
     'reviews.ask.p': 'Una reseña honesta en Google ayuda a sus vecinos del CSRA a decidir a quién llamar. Necesita una cuenta de Google.',
+    'reviews.x': 'Compartir FPC en X',
+    'reviews.x.text': 'FPC Construction, North Augusta, SC. Sistemas sépticos, concreto y trabajos de terreno en toda la zona del CSRA.',
     'reviews.qr': 'O escanee el código con la cámara del teléfono.',
     'reviews.qr.alt': 'Código QR que abre la página de reseñas de FPC Construction en Google',
   },

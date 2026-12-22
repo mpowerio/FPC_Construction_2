@@ -51,9 +51,18 @@ try {
       for (const stop of stops) assert.ok(ratio(ink, stop) >= 4.5, `${path}: label contrast ${ratio(ink, stop).toFixed(2)}`);
     }
     assert.equal(await page.locator('.review-action').count(), 2, 'one ask card, one footer button');
+    // The card is signed with FPC's own approved mark, never a "Google" badge (operator 2026-12-22).
+    assert.equal(await card.locator('.label, .sign').count(), 0, 'no badge on the card');
+    const logo = card.locator('.review-ask__logo');
+    assert.equal(await logo.getAttribute('src'), '/assets/brand/fpc-lockup-enhanced-dark.svg');
+    assert.ok(await logo.evaluate(async (i) => { await i.decode(); return i.naturalWidth > 0; }), 'the mark paints');
+    const x = card.locator('.review-ask__share'), u = new URL(await x.getAttribute('href'));
+    assert.deepEqual([u.origin + u.pathname, u.searchParams.get('url'), [...u.searchParams.keys()].join()], ['https://x.com/intent/tweet', 'https://fpcconstructions.com/', 'text,url']);
+    assert.doesNotMatch(u.searchParams.get('text'), /@|#|\b(?:best|great|amazing|recommend|mejor|excelente|recomiendo)\b|★|[!¡]/i, 'the share text is a fact, not an opinion put in someone’s mouth');
+    assert.ok((await x.boundingBox()).height >= 44);
     assert.doesNotMatch(await card.innerText(), /\d(?:\.\d)?\s*(?:\/\s*5|★|stars?|estrellas?)|\b\d+\s+(?:Google )?(?:reviews|reseñas)/i, 'no rating or count is claimed');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${path} ${width}: no sideways scroll`);
-    if (out) await card.screenshot({ path: `${out}/review-ask-${lang}-${path.length > 4 ? 'holiday' : 'home'}-${width}.png` });
+    if (out) await card.screenshot({ path: `${out}/review-card-${lang}-${path.length > 4 ? 'holiday' : 'home'}-${width}.png` });
     n++; await context.close();
   }
   // Must-fail control: a code with its middle painted over cannot be read as the right link.

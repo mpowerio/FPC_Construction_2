@@ -874,11 +874,12 @@ elevenlabs-convai {
   --el-focus-color: #ED000C;
 }
 @media (min-width: 900px) { elevenlabs-convai { right: 32px; } }
+elevenlabs-convai.jj-adapted { transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out); }
+elevenlabs-convai.jj-adapted.jj-suppressed { opacity: 0; transform: translateY(8px); pointer-events: none; }
 @media (max-width: 899px) {
   body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
-  elevenlabs-convai.jj-adapted { bottom: calc(32px + env(safe-area-inset-bottom)); transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out); }
+  elevenlabs-convai.jj-adapted { bottom: calc(32px + env(safe-area-inset-bottom)); }
   html.jj-bar-shown elevenlabs-convai.jj-adapted { bottom: calc(96px + env(safe-area-inset-bottom)); }
-  elevenlabs-convai.jj-adapted.jj-suppressed { opacity: 0; transform: translateY(8px); pointer-events: none; }
 }
 .lang-hint {
   position: fixed; left: var(--s-12); right: var(--s-12); top: var(--s-12); z-index: var(--z-bar);
@@ -945,7 +946,9 @@ elevenlabs-convai {
 .review-ask .review-action { min-height: 56px; font-size: var(--t-18); font-weight: 800; }
 .review-ask__card { display: grid; gap: var(--s-32); padding: var(--s-32) var(--s-24); }
 .review-ask__text { display: grid; gap: var(--s-16); align-content: center; justify-items: start; }
+.review-ask__logo { width: 148px; height: auto; aspect-ratio: 3543 / 2239; }
 .review-ask__text .review-action { margin-top: var(--s-8); }
+.review-ask__share { display: inline-flex; align-items: center; min-height: 44px; color: var(--on-panel); font-weight: 700; text-underline-offset: 5px; text-decoration-color: var(--panel-accent); }
 .review-ask__qr { display: grid; gap: var(--s-12); justify-items: center; align-content: center; margin: 0; }
 .review-ask__qr figcaption { max-width: 222px; font-size: var(--t-14); font-weight: 600; color: var(--on-panel-2); text-align: center; }
 .review-qr { display: block; width: 222px; height: 222px; border-radius: var(--r-12); box-shadow: 0 0 0 2px var(--fpc-gold-hi), 0 0 0 6px rgba(20, 20, 20, .45), 0 14px 32px -12px rgba(212, 169, 55, .55); }

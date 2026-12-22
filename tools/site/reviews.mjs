@@ -15,11 +15,15 @@ export const GOOGLE_REVIEWS = {
   items: [],
 };
 
+// Opens the visitor's own X composer with a plain fact and our address. They write the opinion; FPC has no
+// confirmed X profile, so none is named or linked.
+export const shareOnX = text => 'https://x.com/intent/tweet?' + new URLSearchParams({ text, url: 'https://fpcconstructions.com/' });
+
 export function renderReviews(t, { reviewUrl = GOOGLE_REVIEW_URL, snapshot = GOOGLE_REVIEWS } = {}) {
   const actionUrl = reviewUrl ? googleUrl(reviewUrl) : '';
   const action = actionUrl ? `<a class="btn btn--gold review-action" href="${esc(actionUrl)}" rel="noopener noreferrer"><span>${esc(t('reviews.leave'))}</span><span class="btn__nub" aria-hidden="true"><svg><use href="#i-chev"/></svg></span></a>` : '';
   // The ask: same words for every customer, no reward and no filter by how happy they are (Google's rules).
-  const ask = actionUrl ? `<section class="section section--band joint review-ask" id="leave-review" aria-labelledby="leave-review-h"><div class="wrap"><div class="review-ask__card panel" data-reveal><div class="review-ask__text"><p class="label"><span class="label__mark" aria-hidden="true"></span>Google</p><h2 class="h2" id="leave-review-h">${esc(t('reviews.ask.h'))}</h2><p class="lead">${esc(t('reviews.ask.p'))}</p>${action}</div><figure class="review-ask__qr">${reviewQr(esc(t('reviews.qr.alt')))}<figcaption>${esc(t('reviews.qr'))}</figcaption></figure></div></div></section>` : '';
+  const ask = actionUrl ? `<section class="section section--band joint review-ask" id="leave-review" aria-labelledby="leave-review-h"><div class="wrap"><div class="review-ask__card panel" data-reveal><div class="review-ask__text"><img class="review-ask__logo" src="/assets/brand/fpc-lockup-enhanced-dark.svg" width="3543" height="2239" alt="FPC Construction" loading="lazy" decoding="async"><h2 class="h2" id="leave-review-h">${esc(t('reviews.ask.h'))}</h2><p class="lead">${esc(t('reviews.ask.p'))}</p>${action}<a class="review-ask__share" href="${esc(shareOnX(t('reviews.x.text')))}" target="_blank" rel="noopener noreferrer">${esc(t('reviews.x'))}</a></div><figure class="review-ask__qr">${reviewQr(esc(t('reviews.qr.alt')))}<figcaption>${esc(t('reviews.qr'))}</figcaption></figure></div></div></section>` : '';
   if (!snapshot.verified) return { summary: '', section: '', footer: action, ask };
   assert.ok(actionUrl && snapshot.listingId && snapshot.listingUrl, 'Verified review content needs the confirmed listing and review-action URL');
   const listingUrl = googleUrl(snapshot.listingUrl);

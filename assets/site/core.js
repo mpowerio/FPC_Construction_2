@@ -143,7 +143,17 @@
 
   // Adapt only the known, accessible launcher in the CDN's open shadow root.
   // A selector miss restores the vendor default, never an invisible front door.
-  function adaptJJ(el, label, startLabel) {
+  // If the agent is ever set to remember the recording notice, the widget stores "true" under a key we are
+  // not told, and then its start button calls at once. (Its terms-key attribute has no effect: tested on
+  // the real script 2026-12-22.) So any stored "true", or no way to look, counts as "may already have
+  // agreed". Being wrong costs the visitor one extra tap.
+  function mayHaveAgreed() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) if (localStorage.getItem(localStorage.key(i)) === 'true') return true;
+      return false;
+    } catch (e) { return true; }
+  }
+  function adaptJJ(el, label, startLabel, hello, agreedAtLoad) {
     var root = el.shadowRoot;
     if (!root) return;
     var launcher = null, queued = false, submitVisible = false;
@@ -158,17 +168,27 @@
     function intersects(a, b) {
       return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
     }
+    // Anything a visitor can press wins over the floating launcher, at every width: links, whole
+    // service rows and cards (their link covers more than its text), buttons, fields, video controls.
+    var PRESS = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, label, video';
+    function pressable(node) {
+      var hit = node && node.closest && node.closest(PRESS);
+      return !!hit && !el.contains(hit) && !hit.closest('[inert], .action-bar, .island, .lang-hint');
+    }
     function protectedIntersection(box) {
-      // A phone visitor's call and estimate buttons win over the floating launcher.
-      var actions = document.querySelectorAll('main .btn, main .hero__call, .site-footer .btn');
-      for (var a = 0; a < actions.length; a++) if (intersects(box, actions[a].getBoundingClientRect())) return true;
+      var items = document.querySelectorAll(PRESS);
+      for (var a = 0; a < items.length; a++) {
+        if (items[a].getClientRects().length && pressable(items[a]) && intersects(box, items[a].getBoundingClientRect())) return true;
+      }
+      // Stretched links have no box of their own, so also ask what lies under the launcher.
+      var cols = Math.ceil((box.right - box.left) / 24), rows = Math.ceil((box.bottom - box.top) / 24);
+      for (var c = 0; c <= cols; c++) for (var q = 0; q <= rows; q++) {
+        var px = box.left + 1 + (box.right - box.left - 2) * c / cols, py = box.top + 1 + (box.bottom - box.top - 2) * q / rows;
+        if (document.elementsFromPoint(px, py).some(pressable)) return true;
+      }
       var forms = document.querySelectorAll('main form');
       for (var f = 0; f < forms.length; f++) {
         if (!intersects(box, forms[f].getBoundingClientRect())) continue;
-        var controls = forms[f].querySelectorAll('input:not([type="hidden"]), select, textarea, button');
-        for (var i = 0; i < controls.length; i++) {
-          if (controls[i].getClientRects().length && intersects(box, controls[i].getBoundingClientRect())) return true;
-        }
         // Text ranges exclude the empty right-hand lane reserved in the starter.
         var walker = document.createTreeWalker(forms[f], NodeFilter.SHOW_TEXT);
         while (walker.nextNode()) {
@@ -196,7 +216,7 @@
       var transform = getComputedStyle(el).transform;
       var dy = transform === 'none' ? 0 : new DOMMatrix(transform).m42;
       var resting = {left:box.left, right:box.right, top:box.top - dy, bottom:box.bottom - dy};
-      var hide = mobile && !expanded && (focused || submitVisible || protectedIntersection(resting));
+      var hide = !expanded && ((mobile && (focused || submitVisible)) || protectedIntersection(resting));
       el.classList.toggle('jj-suppressed', !!hide);
       el.toggleAttribute('inert', !!hide);
       if (hide) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden');
@@ -212,18 +232,26 @@
       if (!launcher.classList.contains('fpc-jj-launcher')) launcher.classList.add('fpc-jj-launcher');
       queue();
     }
-    // One tap instead of two: opening JJ also presses the widget's own "start a call" button. With
-    // the agent's terms on, that shows the recording notice; the call and the microphone still wait
-    // for the visitor to agree. If the vendor's button is not found, the panel just opens as before.
+    // One tap instead of two: opening JJ also presses the widget's own "start a call" button, but
+    // ONLY to bring up the recording notice. That button calls at once, microphone included, when
+    // there is no notice (the agent's terms are off) or when it was already accepted. So the notice
+    // must be there first, and after one call on this page the visitor presses "start" themselves.
+    var called = agreedAtLoad;
+    el.addEventListener('elevenlabs-convai:call', function () { called = true; });
     root.addEventListener('click', function (e) {
       if (!launcher || e.composedPath().indexOf(launcher) < 0) return;
       requestAnimationFrame(function () {
+        var notice = root.querySelector('form');
         var start = Array.prototype.find.call(root.querySelectorAll('button'), function (x) { return x.getAttribute('title') === startLabel; });
-        if (!start) return;
+        if (called || mayHaveAgreed() || !start || !notice || !notice.textContent.trim()) return;
+        if (!notice.querySelector('.fpc-jj-hello')) {
+          var p = document.createElement('p');
+          p.className = 'fpc-jj-hello'; p.textContent = hello; p.style.cssText = 'margin:0 0 12px;font-weight:600;line-height:1.45';
+          notice.insertBefore(p, notice.firstChild);
+        }
         start.click();
-        requestAnimationFrame(function () {
-          var terms = root.querySelector('form'); // the launcher is gone: hand keyboard and screen readers the notice
-          if (terms) { terms.setAttribute('tabindex', '-1'); terms.style.outline = 'none'; terms.focus({ preventScroll: true }); }
+        requestAnimationFrame(function () { // the launcher is gone: hand keyboard and screen readers the notice
+          notice.setAttribute('tabindex', '-1'); notice.style.outline = 'none'; notice.focus({ preventScroll: true });
         });
       });
     }, true); // capture: the widget removes the launcher as soon as its own handler has run
@@ -254,12 +282,19 @@
     // than language) also hides the vendor's language picker, whose labels are English-only
     // ("Spanish"); visitors switch language with the page toggle instead.
     el.setAttribute('override-language', lang);
+    var agreedAtLoad = mayHaveAgreed(); // read before the widget starts, as it does
     // Every visible control string, in the page language (the widget's documented *-text attributes).
     var FIL_TEXT = {
       en: { 'expand-text': 'Chat with JJ', 'action-text': 'Questions? Ask JJ', 'start-call-text': 'Start a call', 'end-call-text': 'End call', 'listening-text': 'Listening', 'speaking-text': 'Talk to interrupt' },
       es: { 'expand-text': 'Hablar con JJ', 'action-text': '¿Preguntas? Pregúntele a JJ', 'start-call-text': 'Iniciar llamada', 'end-call-text': 'Colgar', 'listening-text': 'Escuchando', 'speaking-text': 'Hable para interrumpir' }
     }[lang];
     Object.keys(FIL_TEXT).forEach(function (k) { el.setAttribute(k, FIL_TEXT[k]); });
+    // Said before the notice, so the browser's microphone question is no surprise. The notice itself
+    // comes from the agent, in English only today.
+    var HELLO = {
+      en: 'Hi, I’m JJ, FPC’s AI assistant. Tap Agree, then allow your microphone so I can hear you. I’ll say hello first. The call is recorded.',
+      es: 'Hola, soy JJ, el asistente de inteligencia artificial de FPC. Toque “Agree” (aceptar) y permita el micrófono para que pueda escucharle. Yo saludo primero. La llamada se graba.'
+    }[lang];
     // Orb in FPC red and yellow instead of the vendor blue/green. Button and panel colors are
     // set in base.css through the widget's --el-* variables (white on ink, 15:1).
     el.setAttribute('avatar-orb-color-1', '#ED000C');
@@ -269,7 +304,7 @@
     s.src = 'https://elevenlabs.io/convai-widget/index.js';
     s.async = true;
     s.addEventListener('load', function () {
-      if (window.customElements) customElements.whenDefined('elevenlabs-convai').then(function () { adaptJJ(el, FIL_TEXT['expand-text'], FIL_TEXT['start-call-text']); });
+      if (window.customElements) customElements.whenDefined('elevenlabs-convai').then(function () { adaptJJ(el, FIL_TEXT['expand-text'], FIL_TEXT['start-call-text'], HELLO, agreedAtLoad); });
     });
     document.body.appendChild(s);
   }

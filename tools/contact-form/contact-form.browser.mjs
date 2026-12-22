@@ -202,6 +202,10 @@ test('email is optional; phone, first and last name are required with inline err
 });
 
 // ----- A cleared or corrected field drops its red state (operator walkthrough 2026-12-21, 01:14-01:18) -----
+// The page scrolls smoothly; measure screen positions only once it is at rest and the webfont is in.
+async function atRest(page) {
+  await page.evaluate(async () => { await document.fonts.ready; let last = -1, same = 0; while (same < 6) { await new Promise(requestAnimationFrame); same = scrollY === last ? same + 1 : 0; last = scrollY; } });
+}
 async function quiet(page, id, step) {
   const f = await page.evaluate((x) => { const s = document.getElementById(x + '-err'); return { invalid: document.getElementById(x).getAttribute('aria-invalid'), red: s.classList.contains('has'), msg: s.querySelector('.err__msg').textContent }; }, id);
   assert.notEqual(f.invalid, 'true', `${step}: #${id} is still marked invalid`);
@@ -227,12 +231,12 @@ async function noStuckRed(page) {
   assert.equal(await summary.locator('li').count(), 2, 'a fixed field leaves the summary');
   const top = () => page.locator('#phone').evaluate((e) => e.getBoundingClientRect().top);
   await page.locator('#last_name').fill('B');
-  await page.locator('#phone').focus(); await page.evaluate(() => { scrollBy({ top: 300, behavior: 'instant' }); return document.fonts.ready; });
-  await page.waitForTimeout(150); // measure from rest: fonts swapped in, focus scroll finished
+  await page.locator('#phone').focus(); await page.evaluate(() => { scrollBy({ top: 300, behavior: 'instant' }); });
+  await atRest(page);
   const before = await top();
   await page.locator('#phone').pressSequentially('8035550123'); await quiet(page, 'phone', 'corrected');
   assert.equal(await summary.isHidden(), true, 'the red summary closes when everything is fixed');
-  await page.waitForTimeout(100); // let the browser's own scroll anchoring settle
+  await atRest(page);
   assert.ok(Math.abs(await top() - before) < 2, `the field being typed in jumped ${(await top() - before).toFixed(1)}px`);
   // Clearing is not a pass: a required field left empty is still refused on send.
   await page.locator('#first_name').fill(''); await quiet(page, 'first_name', 'cleared after a send');
@@ -245,6 +249,29 @@ for (const path of ['/estimate/', '/es/estimado/']) for (const width of [390, 14
     try { await noStuckRed(page); assert.equal(requests(), 0); } finally { await context.close(); }
   });
 }
+// The red summary and the fields never disagree (review R1, S3).
+async function agree(page, step) {
+  const s = await page.evaluate(() => { const box = document.getElementById('summary');
+    return { summary: box.hidden ? null : [...box.querySelectorAll('li')].map((l) => l.textContent), fields: [...document.querySelectorAll('#estimate-form .err.has .err__msg')].map((e) => e.textContent), invalid: document.querySelectorAll('#estimate-form [aria-invalid="true"]').length }; });
+  assert.equal(s.invalid, s.fields.length, `${step}: every red field says why`);
+  assert.deepEqual(s.summary ?? [], s.fields, `${step}: summary and fields disagree`);
+}
+async function summaryKeepsUp(page) {
+  await submit(page); await agree(page, 'blank send');
+  await page.locator('#phone').fill(inquiry.phone); await agree(page, 'valid phone');
+  await page.locator('#phone').fill('123'); await agree(page, 'phone back to a bad number');
+  await page.locator('#first_name').fill('A'); await agree(page, 'first name fixed');
+  await page.locator('#last_name').fill('B'); await agree(page, 'both names fixed, phone still bad');
+  assert.equal(await page.locator('#summary').isVisible(), true, 'the summary stays while the phone is wrong');
+  await page.locator('#email').fill('x'); await agree(page, 'a new email error');
+  await page.locator('#email').fill(''); await agree(page, 'email emptied');
+  await page.locator('#phone').fill(''); await agree(page, 'phone emptied');
+  assert.equal(await page.locator('#summary').isHidden(), true, 'nothing red, no summary');
+}
+for (const path of ['/estimate/', '/es/estimado/']) test(`the red summary always matches the fields: ${path}`, async () => {
+  const { page, context } = await setup(json(201, accepted), { path, viewport: { width: 390, height: 844 } });
+  try { await summaryKeepsUp(page); } finally { await context.close(); }
+});
 test('a cleared error stays cleared across the language switch', async () => {
   const { page, context } = await setup(json(201, accepted), { http: true });
   try {
@@ -258,7 +285,7 @@ test('a cleared error stays cleared across the language switch', async () => {
 // Negative controls: put each half of the old behaviour back and noStuckRed() must fail for that reason.
 for (const [name, from, to, why] of [
   ['clearing a field re-checks it as required', "if (!el.value.trim()) setError(id, ''); else if (errorKey[id] || attempted) check(id);", 'if (errorKey[id] || attempted) check(id);', /cleared: #phone is still marked invalid/],
-  ['the summary is only rebuilt on send', '      trimSummary();\n', '', /a fixed field leaves the summary/],
+  ['the summary is only rebuilt on send', '      syncSummary();\n', '', /a fixed field leaves the summary/],
 ]) test(`negative control: ${name}`, async () => {
   const mutate = (src) => { const out = src.replace(from, to); assert.notEqual(out, src, 'mutation applied'); return out; };
   const { page, context } = await setup(json(201, accepted), { mutate });
@@ -299,10 +326,15 @@ async function errorShift(page) {
   assert.equal(await page.locator('#summary[role="alert"]').isVisible(), true);
   const withSummary = await layout(page);
   assertSame(start, withSummary, 'rel', 'required errors after submit');
-  await page.locator('#phone').fill('5');
-  assertSame(withSummary, await layout(page), 'y', 'phone error swaps from required to invalid');
-  await page.locator('#email').fill('x');
-  assertSame(withSummary, await layout(page), 'y', 'email error appears after submit');
+  // From here the summary above may change height with its list. The fields keep their places in the form,
+  // and the page scrolls to match, so what the visitor is typing in stays put on screen.
+  for (const [id, v, step] of [['phone', '5', 'phone error swaps from required to invalid'], ['email', 'x', 'email error appears after submit']]) {
+    await page.locator(`#${id}`).focus(); await atRest(page);
+    const seen = () => page.locator(`#${id}`).evaluate((e) => e.getBoundingClientRect().top);
+    const was = await seen(); await page.locator(`#${id}`).pressSequentially(v); await atRest(page);
+    assertSame(withSummary, await layout(page), 'rel', step);
+    assert.ok(Math.abs(await seen() - was) < 2, `${step}: #${id} moved ${(await seen() - was).toFixed(1)}px on screen`);
+  }
 }
 for (const path of ['/estimate/', '/es/estimado/']) {
   for (const width of [320, 390, 1440]) {

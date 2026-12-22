@@ -6,6 +6,7 @@
 // when gtag('js') runs, and its "enhanced measurement" reads search words and the form address from the page itself.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { chromium } from 'playwright';
 import { publicPages } from './claim-guard.mjs';
 import { services } from './services.mjs';
@@ -23,10 +24,19 @@ const standIn = `(function(){var set={},frozen=null,cfg={};
       var u=new URLSearchParams(location.search);['q','s','search','query','keyword'].forEach(function(k){if(u.get(k))send('view_search_results',{'ep.search_term':u.get(k)});});}});
   document.addEventListener('focusin',function f(e){if(e.target.form){document.removeEventListener('focusin',f);send('form_start',{'ep.form_destination':e.target.form.action,'ep.first_field_name':e.target.name});}});
 })();`;
-// Invented markers: one per place private data could hide.
-const MARK = /MARK[a-z]*|5550177|mark@|gclid/i;
 const DIRTY = '?utm_source=google&utm_medium=8035550177&utm_campaign=MARKcampaign&q=MARKsearch&email=mark@example.com&gclid=MARKclick&type=concrete#MARKhash';
 const FORM = { first_name: 'MARKfirst', last_name: 'MARKlast', phone: '(803) 555-0177', email: 'mark@example.com', address: '1 MARKstreet', details: 'MARKdetails' };
+// Exactly the invented values above and in the referrer, each as typed, plus the hashed forms Google's tag uses for an
+// email or phone. Matched whole and case-sensitively: Google's own words (conversionmarking) are not a leak.
+const RAW = ['MARKcampaign', 'MARKsearch', 'MARKclick', 'MARKhash', 'MARKinbox', 'MARKmessage', 'MARKfirst', 'MARKlast', 'MARKstreet', 'MARKdetails', 'mark@example.com', '8035550177', '(803) 555-0177'];
+const HASHED = ['mark@example.com', '+18035550177', '8035550177'].flatMap((v) => ['hex', 'base64', 'base64url'].map((enc) => createHash('sha256').update(v).digest(enc)));
+const leaks = (text) => [...RAW, ...HASHED].filter((v) => text.includes(v) || text.includes(encodeURIComponent(v)));
+{ // Known answers first: the matcher finds each marker and stays quiet on a real Google diagnostic.
+  for (const v of [...RAW, ...HASHED]) assert.ok(leaks(`https://www.google-analytics.com/g/collect?x=${v}&y=1`).includes(v), v);
+  assert.deepEqual(leaks('https://www.googletagmanager.com/a?id=G-GSLXK472N9&tr=1conversionmarking.1gclid_link&cid=5550177.1797956141'), []);
+  const typed = decodeURIComponent(DIRTY.replaceAll('+', ' ')) + Object.values(FORM).join(' ') + 'MARKinbox?id=MARKmessage';
+  for (const m of typed.match(/MARK[a-z]+/g)) assert.ok(RAW.includes(m), `every planted marker is listed: ${m}`);
+}
 const browser = await chromium.launch();
 
 async function visit(path, { host = HOST, scheme = 'https', query = DIRTY, mutate, wait = REAL ? 6500 : 300 } = {}) {
@@ -66,7 +76,7 @@ function clean(r, path) {
   const view = r.hits.find((h) => h.includes('en=page_view'));
   assert.match(view, new RegExp(`dl=https://fpcconstructions\\.com${path.replaceAll('/', '\\/')}\\?utm_source=google(?:&|\\n|$)`), `${path}: canonical address, approved label kept`);
   assert.match(view, /dr=https:\/\/mail\.example\.com\/(?:&|\n|$)/, `${path}: referrer is an origin`);
-  for (const h of r.hits) assert.doesNotMatch(h, MARK, `${path}: private marker reached Google`);
+  for (const h of r.hits) assert.deepEqual(leaks(h), [], `${path}: private marker reached Google`);
   assert.ok(r.cookies.length && r.cookies.every((c) => c.domain === HOST && c.secure), `${path}: cookies stay on ${HOST}, never .${HOST} (the CRM is a subdomain)`);
 }
 
