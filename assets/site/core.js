@@ -165,8 +165,8 @@
     return settings;
   }
   // The last word on the microphone, whatever the widget's script does or becomes: from the moment this page
-  // presses a widget button itself until the visitor next presses one, microphone requests are refused
-  // without asking. hold() says whether that is in force; if it cannot be, the page presses nothing.
+  // presses a widget button itself until the visitor presses Agree or Start, microphone requests are refused
+  // without asking. Cancel, or any other press, is not a yes. hold() says whether that is in force; if it cannot be, the page presses nothing.
   function microphoneGate() {
     var devices = navigator.mediaDevices, held = false, gate = null;
     if (devices && typeof devices.getUserMedia === 'function') {
@@ -275,10 +275,22 @@
       });
       return settled;
     }
-    el.addEventListener('elevenlabs-convai:call', function () { called = true; });
-    var mine = false;
+    el.addEventListener('elevenlabs-convai:call', function () { called = true; if (starting) mic.release(); });
+    var mine = false, starting = false;
     root.addEventListener('click', function (e) {
-      if (!launcher || e.composedPath().indexOf(launcher) < 0) { if (e.isTrusted) { mine = false; mic.release(); } return; }
+      var path = e.composedPath();
+      if (!launcher || path.indexOf(launcher) < 0) {
+        starting = false;
+        if (!e.isTrusted) return;
+        mine = false;
+        // A keyboard press arrives here as a trusted click too. A button we do not recognize keeps the hold.
+        var button = path.filter(function (n) { return n.tagName === 'BUTTON'; })[0];
+        if (!button) return;
+        if (/^(?:agree|accept|aceptar)$/i.test(button.textContent.trim())) mic.release();
+        // Start is a yes only if this very press begins a call. When it just brings the notice back, Agree is.
+        starting = button.getAttribute('title') === startLabel;
+        return;
+      }
       mine = true;
       settle().then(function () {
         if (!mine) return; // the visitor has already pressed something in JJ themselves
@@ -297,6 +309,7 @@
         });
       });
     }, true); // capture: the widget removes the launcher as soon as its own handler has run
+    root.addEventListener('click', function () { starting = false; }); // the same press, after the widget's handler
     new MutationObserver(bind).observe(root, {childList:true, subtree:true, attributes:true, attributeFilter:['title', 'class']});
     var submit = document.querySelector('#estimate-form #submit');
     if (submit && 'IntersectionObserver' in window) new IntersectionObserver(function (entries) {
