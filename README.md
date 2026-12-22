@@ -43,7 +43,8 @@ The home page's short project picker uses GET only and sends no personal informa
 
 ```sh
 node tools/site/redesign.browser.mjs
-node tools/site/widget-clearance.browser.mjs   # JJ position and tap flow
+node tools/site/widget-clearance.browser.mjs   # JJ position, clearance and microphone consent
+node --test tools/site/jj-consent.test.mjs     # microphone consent alone, with must-fail controls
 node tools/site/reviews.browser.mjs            # QR code and review buttons
 node tools/site/analytics.browser.mjs          # what Google would receive (FPC_GTAG_FILE=<local copy> runs the real tag)
 # Optional: FPC_EVIDENCE_DIR=/absolute/output/path (default /tmp/fpc-redesign-evidence)

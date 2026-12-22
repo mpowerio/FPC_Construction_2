@@ -143,17 +143,45 @@
 
   // Adapt only the known, accessible launcher in the CDN's open shadow root.
   // A selector miss restores the vendor default, never an invisible front door.
-  // If the agent is ever set to remember the recording notice, the widget stores "true" under a key we are
-  // not told, and then its start button calls at once. (Its terms-key attribute has no effect: tested on
-  // the real script 2026-12-22.) So any stored "true", or no way to look, counts as "may already have
-  // agreed". Being wrong costs the visitor one extra tap.
-  function mayHaveAgreed() {
-    try {
-      for (var i = 0; i < localStorage.length; i++) if (localStorage.getItem(localStorage.key(i)) === 'true') return true;
-      return false;
-    } catch (e) { return true; }
+  // The widget's own settings, read from the very reply the widget gets (no second request, nothing changed).
+  // noticeEveryTime is true only when the agent has a recording notice and does NOT remember a yes. With a
+  // terms_key the widget keeps a yes in memory that the page cannot see, and its start button then calls at
+  // once. Anything unknown, late or failed counts as false.
+  function watchWidgetSettings() {
+    var settings = { noticeEveryTime: false }, latest = 0, realFetch = window.fetch;
+    if (typeof realFetch !== 'function') return settings;
+    window.fetch = function (input) {
+      var reply = realFetch.apply(window, arguments);
+      if (/\/v1\/convai\/agents\/[^\/]+\/widget(?:\?|$)/.test(String((input && input.url) || input))) {
+        var turn = ++latest;
+        settings.noticeEveryTime = false;
+        reply.then(function (r) { return r.clone().json(); }).then(function (body) {
+          var c = body.widget_config;
+          if (turn === latest) settings.noticeEveryTime = !c.terms_key && !!c.terms_html;
+        }).catch(function () {});
+      }
+      return reply;
+    };
+    return settings;
   }
-  function adaptJJ(el, label, startLabel, hello, agreedAtLoad) {
+  // The last word on the microphone, whatever the widget's script does or becomes: from the moment this page
+  // presses a widget button itself until the visitor next presses one, microphone requests are refused
+  // without asking. hold() says whether that is in force; if it cannot be, the page presses nothing.
+  function microphoneGate() {
+    var devices = navigator.mediaDevices, held = false, gate = null;
+    if (devices && typeof devices.getUserMedia === 'function') {
+      var real = devices.getUserMedia;
+      gate = function () {
+        return held ? Promise.reject(new DOMException('JJ waits for the visitor', 'NotAllowedError')) : real.apply(devices, arguments);
+      };
+      try { devices.getUserMedia = gate; } catch (e) {}
+    }
+    return {
+      hold: function () { held = !!gate && devices.getUserMedia === gate; return held; },
+      release: function () { held = false; }
+    };
+  }
+  function adaptJJ(el, label, startLabel, hello, settings) {
     var root = el.shadowRoot;
     if (!root) return;
     var launcher = null, queued = false, submitVisible = false;
@@ -230,20 +258,34 @@
       el.classList.toggle('jj-adapted', !!launcher);
       if (!launcher) { clearSuppression(); return; }
       if (!launcher.classList.contains('fpc-jj-launcher')) launcher.classList.add('fpc-jj-launcher');
+      settle(); // the clock starts when the widget is on the page
       queue();
     }
     // One tap instead of two: opening JJ also presses the widget's own "start a call" button, but
     // ONLY to bring up the recording notice. That button calls at once, microphone included, when
-    // there is no notice (the agent's terms are off) or when it was already accepted. So the notice
-    // must be there first, and after one call on this page the visitor presses "start" themselves.
-    var called = agreedAtLoad;
+    // there is no notice or the widget holds a yes. So: the agent must show the notice every time
+    // (see watchWidgetSettings), the notice must be on the page, and no call may have been made yet.
+    // Otherwise JJ just opens, and the visitor presses "start" themselves.
+    var called = false, mic = microphoneGate(), settled = null;
+    // While it starts up, the widget briefly counts the notice as accepted (seen on the real script,
+    // 2026-12-22). It corrects itself within two of its frame-then-timeout rounds, so wait for six.
+    function settle() {
+      settled = settled || new Promise(function (done) {
+        (function round(left) { if (!left) return done(); requestAnimationFrame(function () { setTimeout(function () { round(left - 1); }, 0); }); })(6);
+      });
+      return settled;
+    }
     el.addEventListener('elevenlabs-convai:call', function () { called = true; });
+    var mine = false;
     root.addEventListener('click', function (e) {
-      if (!launcher || e.composedPath().indexOf(launcher) < 0) return;
-      requestAnimationFrame(function () {
+      if (!launcher || e.composedPath().indexOf(launcher) < 0) { if (e.isTrusted) { mine = false; mic.release(); } return; }
+      mine = true;
+      settle().then(function () {
+        if (!mine) return; // the visitor has already pressed something in JJ themselves
         var notice = root.querySelector('form');
         var start = Array.prototype.find.call(root.querySelectorAll('button'), function (x) { return x.getAttribute('title') === startLabel; });
-        if (called || mayHaveAgreed() || !start || !notice || !notice.textContent.trim()) return;
+        if (called || !settings.noticeEveryTime || !start || !notice || !notice.textContent.trim()) return;
+        if (!mic.hold()) return;
         if (!notice.querySelector('.fpc-jj-hello')) {
           var p = document.createElement('p');
           p.className = 'fpc-jj-hello'; p.textContent = hello; p.style.cssText = 'margin:0 0 12px;font-weight:600;line-height:1.45';
@@ -282,7 +324,7 @@
     // than language) also hides the vendor's language picker, whose labels are English-only
     // ("Spanish"); visitors switch language with the page toggle instead.
     el.setAttribute('override-language', lang);
-    var agreedAtLoad = mayHaveAgreed(); // read before the widget starts, as it does
+    var settings = watchWidgetSettings(); // before the widget exists, so its first request is seen
     // Every visible control string, in the page language (the widget's documented *-text attributes).
     var FIL_TEXT = {
       en: { 'expand-text': 'Chat with JJ', 'action-text': 'Questions? Ask JJ', 'start-call-text': 'Start a call', 'end-call-text': 'End call', 'listening-text': 'Listening', 'speaking-text': 'Talk to interrupt' },
@@ -304,7 +346,7 @@
     s.src = 'https://elevenlabs.io/convai-widget/index.js';
     s.async = true;
     s.addEventListener('load', function () {
-      if (window.customElements) customElements.whenDefined('elevenlabs-convai').then(function () { adaptJJ(el, FIL_TEXT['expand-text'], FIL_TEXT['start-call-text'], HELLO, agreedAtLoad); });
+      if (window.customElements) customElements.whenDefined('elevenlabs-convai').then(function () { adaptJJ(el, FIL_TEXT['expand-text'], FIL_TEXT['start-call-text'], HELLO, settings); });
     });
     document.body.appendChild(s);
   }

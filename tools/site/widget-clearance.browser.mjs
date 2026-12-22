@@ -3,37 +3,24 @@
 import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createRequire} from 'node:module';
+import {fixture,SETTINGS_URL,settingsReply,LIVE,stubMicrophone,CASES,runCase} from './jj-consent.mjs';
 const {chromium}=createRequire(new URL('../contact-form/package.json',import.meta.url))('playwright');
 const root=new URL('../../',import.meta.url),out=process.env.FPC_EVIDENCE_DIR||'/tmp/fpc-jj-compact';
 await mkdir(out,{recursive:true});
 const control=process.env.FPC_WIDGET_CONTROL||'';
-// window.__terms: 'on' (today's agent), 'off' (agent serves no notice) or 'kept' (agent remembers an old yes).
-const fixture=`customElements.define('elevenlabs-convai',class extends HTMLElement{connectedCallback(){const s=this.shadowRoot||this.attachShadow({mode:'open'}),T=window.__terms||'on',key=T==='kept'?'agent-key':'';
-s.innerHTML='<style>:host{position:fixed;right:32px;bottom:32px;z-index:1000;pointer-events:none}.wrapper{display:flex;flex-direction:column-reverse;align-items:flex-end;gap:16px}.panel{height:151px;width:308px;max-width:calc(100vw - 64px);opacity:0;pointer-events:none}.panel.open{opacity:1;pointer-events:auto}button{font:14px Arial;min-height:36px;padding:0 16px;background:#262626;color:white;border:0;border-radius:32px;pointer-events:auto}.panel:not(.open) button{pointer-events:none}button slot{margin-right:4px}</style><div class="wrapper"><button type="button" title="'+this.getAttribute('expand-text')+'"><slot>☎</slot><div>'+this.getAttribute('expand-text')+'</div></button><div class="panel"><button type="button" title="'+this.getAttribute('start-call-text')+'">'+this.getAttribute('start-call-text')+'</button>'+(T==='off'?'':'<form hidden><p>Terms</p></form><button type="button" class="agree" hidden>Agree</button>')+'</div></div>';
-const [launch,start,agree]=s.querySelectorAll('button'),form=s.querySelector('form'),panel=s.querySelector('.panel');let yes=!form||!!(key&&localStorage.getItem(key));
-const call=()=>{this.dispatchEvent(new CustomEvent('elevenlabs-convai:call',{bubbles:true,composed:true}));navigator.mediaDevices.getUserMedia({audio:true}).catch(()=>{})};
-launch.onclick=()=>queueMicrotask(()=>{launch.remove();panel.classList.add('open')});
-start.onclick=()=>{if(yes)return call();start.hidden=true;form.hidden=agree.hidden=false};
-if(agree)agree.onclick=()=>{yes=true;if(key)localStorage.setItem(key,'true');form.hidden=agree.hidden=true;start.hidden=false;call()};
-this.reopenable=()=>{panel.classList.remove('open');s.querySelector('.wrapper').prepend(launch)};}});`;
-// Like the vendor widget: the launcher is removed between event phases, "start" shows the terms, only "Agree" calls,
-// and "start" calls at once when there are no terms or they were already accepted.
 const browser=await chromium.launch();const rows=[];let posts=0;
-async function setup(width,path,motion='reduce',height=844,terms='on'){
+async function setup(width,path,motion='reduce',height=844){
  const c=await browser.newContext({viewport:{width,height},reducedMotion:motion});
  await c.route('**/*',async route=>{
   const u=new URL(route.request().url());if(route.request().method()!=='GET'){posts++;return route.abort();}
   if(u.href==='https://elevenlabs.io/convai-widget/index.js')return route.fulfill({contentType:'text/javascript',body:fixture});
+  if(u.href===SETTINGS_URL)return route.fulfill(settingsReply(LIVE));
   if(u.hostname!=='fpc.test')return route.abort();
   let name=u.pathname.replace(/^\//,'');if(!name||name.endsWith('/'))name+='index.html';
   try {let body=await readFile(new URL(name,root));
    if(control==='heading'&&name.endsWith('.html'))body=Buffer.from(body.toString().replace('.estimate-start__heading, .estimate-start__row, .estimate-start__note { padding-right: 60px; }','.estimate-start__row, .estimate-start__note { padding-right: 60px; }').replace('.estimate-start__heading { flex-wrap: wrap; }',''));
    const swap=(on,file,from,to)=>{if(control===on&&name===file){const out=body.toString().replace(from,to);assert.notEqual(out,body.toString(),'control applied');body=Buffer.from(out);}};
-   swap('two-taps','assets/site/core.js','}, true); // capture','}); // capture');
    swap('low','assets/site/site.css','jj-adapted { bottom: calc(32px','jj-adapted { bottom: calc(12px');
-   swap('no-terms-guard','assets/site/core.js','|| !notice || !notice.textContent.trim()) return;',') return; if (!notice) { start.click(); return; }');
-   swap('second-opening','assets/site/core.js','if (called || ','if (');
-   swap('remembered-terms','assets/site/core.js',"=== 'true') return true;","=== 'true') return false;");
    swap('rows','assets/site/core.js',/var PRESS = '[^;]+;/,"var PRESS = '.btn, .hero__call, input, select, textarea';");
    swap('desktop','assets/site/core.js','|| protectedIntersection(resting));','|| (mobile && protectedIntersection(resting)));');
    if(control==='focus'&&name==='assets/site/core.js')body=Buffer.from(body.toString().replace('focused || submitVisible','false || submitVisible'));
@@ -41,7 +28,7 @@ async function setup(width,path,motion='reduce',height=844,terms='on'){
    return route.fulfill({body,contentType:{html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',woff2:'font/woff2',webp:'image/webp',avif:'image/avif'}[name.split('.').pop()]||'application/octet-stream'});
   }catch{return route.fulfill({status:404,body:''});}
  });
- const p=await c.newPage();await p.addInitScript(t=>{window.__terms=t;window.__mic=0;if(t==='kept')localStorage.setItem('agent-key','true');Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia(){window.__mic++;return Promise.reject(new Error('stub'));}}});},terms);
+ const p=await c.newPage();await p.addInitScript(stubMicrophone,false);
  await p.goto('https://fpc.test'+path);await p.evaluate(()=>document.fonts.ready);
  if(width>=900)await p.keyboard.press('Shift');
  await p.waitForFunction(()=>document.querySelector('elevenlabs-convai')?.classList.contains('jj-adapted'));
@@ -119,20 +106,6 @@ try{
   await c.close();
  }
  // One tap on JJ opens the recording notice; the microphone is never asked for until the visitor agrees.
- const jj=p=>p.evaluate(()=>{const r=document.querySelector('elevenlabs-convai').shadowRoot,f=r.querySelector('form');return {notice:!!f&&!f.hidden,hello:f?.querySelector('.fpc-jj-hello')?.textContent||'',focus:r.activeElement?.tagName||null,mic:window.__mic};});
- const tap=async p=>{await p.locator('elevenlabs-convai .fpc-jj-launcher').click();await p.waitForTimeout(120);};
- for(const width of [390,1440])for(const path of ['/','/es/']){
-  {const {p,c}=await setup(width,path);await tap(p);const s=await jj(p);
-   assert.deepEqual([s.notice,s.focus,s.mic],[true,'FORM',0],`one tap shows the notice: ${width} ${path}`);
-   assert.match(s.hello,path==='/'?/allow your microphone.*recorded/:/permita el micrófono.*se graba/,'JJ says what happens next, in the page language');
-   await p.locator('elevenlabs-convai .agree').click();assert.equal((await jj(p)).mic,1,'Agree is what calls');
-   await p.evaluate(()=>document.querySelector('elevenlabs-convai').reopenable());await p.waitForTimeout(60);await tap(p);assert.equal((await jj(p)).mic,1,`opening JJ again after a call does not call: ${width} ${path}`);await c.close();}
-  {const {p,c}=await setup(width,path,'reduce',844,'off');await tap(p);const s=await jj(p);
-   assert.equal(s.mic,0,`agent without a notice: opening JJ must not ask for the microphone (${width} ${path})`);
-   await p.locator('elevenlabs-convai .panel button').click();assert.equal((await jj(p)).mic,1,'the visitor’s own Start does');await c.close();}
-  {const {p,c}=await setup(width,path,'reduce',844,'kept');await tap(p);const s=await jj(p);
-   assert.equal(s.mic,0,`an old remembered yes: opening JJ must not ask for the microphone (${width} ${path})`);
-   await p.locator('elevenlabs-convai .panel button').first().click();assert.equal((await jj(p)).mic,1,'the visitor’s own Start does');await c.close();}
- }
- assert.equal(posts,0);assert.ok(sampled>1000&&shown>200,`hit tests really ran: ${sampled}/${shown}`);await writeFile(out+'/clearance.json',JSON.stringify({fixture:'inert CDN geometry, not real call proof',posts,rows,shortHomes},null,2));console.log('PASS: '+rows.length+' interaction layouts plus '+shortHomes.length+' home width/height/language layouts; mobile on-load visibility,raised rest position,48px icon named in the page language,one tap to the recording notice and never to the microphone (no notice, remembered yes, second opening),focus/blur,scroll clearance,submit observer,selector fallback/recovery,reduced-motion and desktop preservation. '+sampled+' scroll positions hit-tested on 8 routes at 5 sizes ('+shown+' with JJ showing), nothing intercepted. Zero POSTs.');
+ for(const name of Object.keys(CASES))await runCase(browser,name);
+ assert.equal(posts,0);assert.ok(sampled>1000&&shown>200,`hit tests really ran: ${sampled}/${shown}`);await writeFile(out+'/clearance.json',JSON.stringify({fixture:'inert CDN geometry, not real call proof',posts,rows,shortHomes},null,2));console.log('PASS: '+rows.length+' interaction layouts plus '+shortHomes.length+' home width/height/language layouts; mobile on-load visibility,raised rest position,48px icon named in the page language,one tap to the recording notice and never to the microphone (live settings, two-tab race, any stored value, no notice, unread settings, second opening; EN+ES, phone+desktop),focus/blur,scroll clearance,submit observer,selector fallback/recovery,reduced-motion and desktop preservation. '+sampled+' scroll positions hit-tested on 8 routes at 5 sizes ('+shown+' with JJ showing), nothing intercepted. Zero POSTs.');
 }finally{await browser.close();}
