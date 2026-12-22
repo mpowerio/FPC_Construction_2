@@ -30,6 +30,8 @@ node tools/site/serve.mjs 8080     # preview with GitHub Pages-style routing + g
 - `assets/site/core.js`: language toggle (remembers the choice), call bar, reveal, lazy JJ widget, PayPal message loader.
 - `assets/site/estimate.js`: the estimate form. Posts to the CRM lead route; only `success: true` plus a `booking_id` counts as received.
 - `tools/site/images.mjs`: regenerates `assets/img/` (graded AVIF + WebP photos, logo, favicons, OG image) with ImageMagick.
+- `assets/site/analytics.js`: Google Analytics 4, public host only. Campaign links work only with the labels listed in that file; anything else is dropped. The build stops unless `privacy.html` names it in both languages.
+- `tools/site/reviews.mjs` + `review-qr.mjs`: the Google review link, the ask card and its QR code. No rating or count is shown until a verified snapshot exists.
 - Cloudflare Web Analytics: set `CF_WEB_ANALYTICS_TOKEN` in `tools/site/build.mjs` and rebuild (off until a token exists).
 
 ## Form checks
@@ -37,14 +39,17 @@ node tools/site/serve.mjs 8080     # preview with GitHub Pages-style routing + g
 See `tools/contact-form/README.md`. The browser suite runs against the built estimate pages with every request
 intercepted; it never sends a lead to the CRM.
 
-The home page's short project picker uses GET only and sends no personal information. It opens the existing receipt-checked estimate form with a project type selected. The full form and its CRM endpoint are preserved. Approved public images are reused; private Drive candidates are not published. Separate city pages and review counts wait for grounded local proof.
+The home page's short project picker uses GET only and sends no personal information. It opens the existing receipt-checked estimate form with a project type selected. The full form and its CRM endpoint are preserved. Approved public images are reused; private Drive candidates are not published. Separate city pages and review ratings and counts wait for grounded local proof.
 
 ```sh
 node tools/site/redesign.browser.mjs
+node tools/site/widget-clearance.browser.mjs   # JJ position and tap flow
+node tools/site/reviews.browser.mjs            # QR code and review buttons
+node tools/site/analytics.browser.mjs          # what Google would receive (FPC_GTAG_FILE=<local copy> runs the real tag)
 # Optional: FPC_EVIDENCE_DIR=/absolute/output/path (default /tmp/fpc-redesign-evidence)
 ```
 
-This check uses only local fixtures and blocks external requests. It checks the ten generated pages at 1440/820/390, touch targets, no overflow, language twins, schema, local links, starter handoff, no-JS access, reduced motion and hidden TikTok. The existing 51-case estimate suite supplies receipt, failure, timeout, retry, language-draft and negative-control checks. Screenshots are local evidence; independent review and live field performance remain separate.
+This check uses only local fixtures and blocks external requests. It checks the ten generated pages at 1440/820/390, touch targets, no overflow, language twins, schema, local links, starter handoff, no-JS access, reduced motion and confirmed-only TikTok and review links. The estimate suite supplies receipt, failure, timeout, retry, language-draft and negative-control checks. Screenshots are local evidence; independent review and live field performance remain separate.
 
 ---
 

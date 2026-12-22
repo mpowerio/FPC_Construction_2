@@ -201,6 +201,70 @@ test('email is optional; phone, first and last name are required with inline err
   } finally { await context.close(); }
 });
 
+// ----- A cleared or corrected field drops its red state (operator walkthrough 2026-12-21, 01:14-01:18) -----
+async function quiet(page, id, step) {
+  const f = await page.evaluate((x) => { const s = document.getElementById(x + '-err'); return { invalid: document.getElementById(x).getAttribute('aria-invalid'), red: s.classList.contains('has'), msg: s.querySelector('.err__msg').textContent }; }, id);
+  assert.notEqual(f.invalid, 'true', `${step}: #${id} is still marked invalid`);
+  assert.deepEqual([f.red, f.msg], [false, ''], `${step}: #${id} error is stuck`);
+}
+async function noStuckRed(page) {
+  const summary = page.locator('#summary');
+  // Before any send: a bad value turns red on leaving the field; emptying it clears that, and leaving again keeps it clear.
+  for (const [id, bad] of [['phone', '555'], ['email', 'nope']]) {
+    await page.locator(`#${id}`).fill(bad); await page.locator(`#${id}`).blur();
+    assert.equal(await page.locator(`#${id}`).getAttribute('aria-invalid'), 'true', `#${id} turns red first`);
+    await page.locator(`#${id}`).fill(''); await quiet(page, id, 'cleared');
+    await page.locator(`#${id}`).blur(); await quiet(page, id, 'cleared, then left');
+  }
+  // An extra digit is trimmed by the phone mask, so the number on screen is good and must not stay red.
+  await page.locator('#phone').fill('555'); await page.locator('#phone').blur();
+  await page.locator('#phone').fill('803555012399');
+  assert.equal(await page.locator('#phone').inputValue(), '(803) 555-0123'); await quiet(page, 'phone', 'extra digits trimmed');
+  // After a refused send: each fixed field clears itself and leaves the red summary; the last one closes it.
+  await page.locator('#phone').fill(''); await submit(page);
+  assert.equal(await summary.locator('li').count(), 3);
+  await page.locator('#first_name').fill('A'); await quiet(page, 'first_name', 'corrected');
+  assert.equal(await summary.locator('li').count(), 2, 'a fixed field leaves the summary');
+  const top = () => page.locator('#phone').evaluate((e) => e.getBoundingClientRect().top);
+  await page.locator('#last_name').fill('B');
+  await page.locator('#phone').focus(); await page.evaluate(() => { scrollBy({ top: 300, behavior: 'instant' }); return document.fonts.ready; });
+  await page.waitForTimeout(150); // measure from rest: fonts swapped in, focus scroll finished
+  const before = await top();
+  await page.locator('#phone').pressSequentially('8035550123'); await quiet(page, 'phone', 'corrected');
+  assert.equal(await summary.isHidden(), true, 'the red summary closes when everything is fixed');
+  await page.waitForTimeout(100); // let the browser's own scroll anchoring settle
+  assert.ok(Math.abs(await top() - before) < 2, `the field being typed in jumped ${(await top() - before).toFixed(1)}px`);
+  // Clearing is not a pass: a required field left empty is still refused on send.
+  await page.locator('#first_name').fill(''); await quiet(page, 'first_name', 'cleared after a send');
+  await submit(page);
+  assert.equal(await page.locator('#first_name').getAttribute('aria-invalid'), 'true'); assert.equal(await summary.locator('li').count(), 1);
+}
+for (const path of ['/estimate/', '/es/estimado/']) for (const width of [390, 1440]) {
+  test(`clearing or fixing a field never leaves it red: ${path} at ${width}px`, async () => {
+    const { page, context, requests } = await setup(json(201, accepted), { path, viewport: { width, height: 844 } });
+    try { await noStuckRed(page); assert.equal(requests(), 0); } finally { await context.close(); }
+  });
+}
+test('a cleared error stays cleared across the language switch', async () => {
+  const { page, context } = await setup(json(201, accepted), { http: true });
+  try {
+    await submit(page); await page.locator('#last_name').fill('x'); await page.locator('#last_name').fill('');
+    await switchTo(page, 'es'); await landed(page, '/es/estimado/');
+    await quiet(page, 'last_name', 'on the twin page');
+    assert.equal(await page.locator('#first_name').getAttribute('aria-invalid'), 'true', 'the errors still shown come along');
+    assert.equal(await page.locator('#summary li').count(), 2);
+  } finally { await context.close(); }
+});
+// Negative controls: put each half of the old behaviour back and noStuckRed() must fail for that reason.
+for (const [name, from, to, why] of [
+  ['clearing a field re-checks it as required', "if (!el.value.trim()) setError(id, ''); else if (errorKey[id] || attempted) check(id);", 'if (errorKey[id] || attempted) check(id);', /cleared: #phone is still marked invalid/],
+  ['the summary is only rebuilt on send', '      trimSummary();\n', '', /a fixed field leaves the summary/],
+]) test(`negative control: ${name}`, async () => {
+  const mutate = (src) => { const out = src.replace(from, to); assert.notEqual(out, src, 'mutation applied'); return out; };
+  const { page, context } = await setup(json(201, accepted), { mutate });
+  try { await assert.rejects(noStuckRed(page), why); } finally { await context.close(); }
+});
+
 // ----- Zero layout shift when inline errors appear, change or wrap (EN + ES, phone + desktop) -----
 const FIELD_IDS = ['first_name', 'last_name', 'phone', 'email', 'address', 'details'];
 async function layout(page) {

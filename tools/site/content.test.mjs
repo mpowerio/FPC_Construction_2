@@ -10,9 +10,12 @@ const t = key => common.en[key];
 const url = 'https://www.google.com/maps?cid=synthetic-fixture';
 const snapshot = () => ({ verified: true, listingId: 'local-test-only', listingUrl: url, observedOn: '2026-11-10', rating: 4.7, count: 7, items: [{ listingId: 'local-test-only', author: '<b>Fixture</b>', rating: 4, dateLabel: '2026-11-10', text: '<script>Not a real review</script>', language: 'en', sourceUrl: url, excerpt: true }] });
 
-test('empty defaults omit review layout, numbers, and action URL', () => {
-  assert.equal(GOOGLE_REVIEW_URL, '');
-  assert.deepEqual(renderReviews(t), { summary: '', section: '', footer: '' });
+test('no link means no ask; the live link asks without any rating, count or quote', () => {
+  assert.deepEqual(renderReviews(t, { reviewUrl: '' }), { summary: '', section: '', footer: '', ask: '' });
+  assert.equal(GOOGLE_REVIEW_URL, 'https://g.page/r/CeSO0fFw_IwZEAE/review');
+  const live = renderReviews(t);
+  assert.equal(live.summary + live.section, '');
+  assert.ok(live.ask.includes(GOOGLE_REVIEW_URL) && live.ask.includes('review-qr'));
 });
 test('confirmed link alone permits an ask without inventing a rating', () => {
   const result = renderReviews(t, { reviewUrl: url });
@@ -27,7 +30,7 @@ test('verified content must retain a listing, action URL, rating and exact sourc
     const data = snapshot(); data[field] = null;
     assert.throws(() => renderReviews(t, { reviewUrl: url, snapshot: data }));
   }
-  assert.throws(() => renderReviews(t, { snapshot: snapshot() }));
+  assert.throws(() => renderReviews(t, { reviewUrl: '', snapshot: snapshot() }));
   const missingQuotes = snapshot(); missingQuotes.items = [];
   assert.throws(() => renderReviews(t, { reviewUrl: url, snapshot: missingQuotes }));
 });

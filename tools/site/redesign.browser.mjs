@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { services } from './services.mjs';
 import { common, home } from './strings.mjs';
-import { renderReviews } from './reviews.mjs';
+import { renderReviews, GOOGLE_REVIEW_URL } from './reviews.mjs';
 import { TREE_WORK } from './media.mjs';
 import { tiktokProfile, whatsappUrl, WHATSAPP_URL } from './social.mjs';
 
@@ -40,7 +40,7 @@ try {
   assert.equal(whatsappUrl(), '');
   assert.equal(whatsappUrl('https://wa.me/18035550123'), 'https://wa.me/18035550123');
   for (const url of ['javascript:alert(1)', 'https://example.com/18035550123', 'https://wa.me/18035550123?text=hello', 'https://wa.me/012345678', 'https://user@wa.me/18035550123']) assert.throws(() => whatsappUrl(url));
-  assert.equal(tiktokProfile(), '');
+  assert.equal(tiktokProfile(), 'https://www.tiktok.com/@fpc.construction4'); // operator-confirmed (#50)
   assert.equal(tiktokProfile('https://www.tiktok.com/@synthetic_fixture'), 'https://www.tiktok.com/@synthetic_fixture');
   for (const url of ['javascript:alert(1)', 'https://example.com/@fpc', 'https://tiktok.com.evil.invalid/@fpc', 'https://www.tiktok.com/@fpc?redirect=bad', 'https://user@www.tiktok.com/@fpc', 'https://www.tiktok.com/@fpc/video/1']) assert.throws(() => tiktokProfile(url));
   for (const width of [1440, 820, 390]) {
@@ -53,7 +53,8 @@ try {
       await page.evaluate(() => document.fonts.ready);
       assert.deepEqual(errors, [], `${path} JavaScript errors`);
       assert.equal(await page.locator('h1').count(), 1);
-      assert.equal(await page.locator('#google-reviews, .review-summary, .review-action').count(), 0, 'Unverified Google reviews remain absent');
+      assert.equal(await page.locator('#google-reviews, .review-summary').count(), 0, 'Unverified Google ratings and quotes remain absent');
+      assert.deepEqual([...new Set(await page.locator('.review-action').evaluateAll(a => a.map(x => x.href)))], [GOOGLE_REVIEW_URL], 'every review button is the confirmed link');
       const isHome = path === '/' || path === '/es/';
       assert.equal(await page.locator('.tree-work').count(), isHome ? 1 : 0);
       if (isHome) {
@@ -99,8 +100,10 @@ try {
       assert.ok(layout.scroll <= width, `${path} overflows at ${width}: ${layout.scroll}`);
       assert.deepEqual(layout.shortTargets, [], `${path} small tap targets at ${width}`);
       if (layout.form) assert.ok(layout.form.y < 1000, `Real form below first viewport: ${path} ${width}`);
-      if (layout.starter) assert.ok(layout.starter.y + layout.starter.height < 1000, `Estimate starter below first viewport: ${path} ${width}`);
-      assert.equal(await page.locator('a[href*="tiktok.com"]').count(), 0, 'Unverified TikTok must be absent');
+      // The holiday strip shows by date and pushes the page down; measure without it so the result is the same all year.
+      const strip = await page.locator('.season-strip').evaluateAll(e => e.reduce((h, x) => h + x.getBoundingClientRect().height, 0));
+      if (layout.starter) assert.ok(layout.starter.y + layout.starter.height - strip < 1000, `Estimate starter below first viewport: ${path} ${width}`);
+      assert.ok((await page.locator('a[href*="tiktok.com"]').evaluateAll(a => a.map(x => x.getAttribute('href')))).every(h => h === tiktokProfile()), 'Only the confirmed TikTok');
       assert.equal(await page.locator('a[href*="wa.me"]').count(), 0, 'Unconfirmed WhatsApp must be absent');
       for (const ld of await page.locator('script[type="application/ld+json"]').allTextContents()) {
         const graph = JSON.parse(ld)['@graph']; assert.ok(graph);
@@ -153,7 +156,7 @@ try {
     const p = await c.newPage(); await p.goto('https://fpc.test' + (lang === 'es' ? '/es/' : '/'));
     await p.locator('#google-reviews').scrollIntoViewIfNeeded();
     assert.equal(await p.locator('.review-quote').count(), 2);
-    assert.equal(await p.locator('.review-action').innerText(), t('reviews.leave'));
+    assert.equal(await p.locator('#google-reviews .review-action').innerText(), t('reviews.leave'));
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     for (const link of await p.locator('#google-reviews a').all()) {
       const box = await link.boundingBox(); assert.ok(box.height >= 44 && box.width >= 44);
@@ -204,5 +207,5 @@ try {
   }
   assert.equal(productionPosts, 0);
   await writeFile(join(out, 'responsive-results.json'), JSON.stringify({ pages:receipts.length, syntheticLayouts:6, productionPosts, receipts }, null, 2));
-  console.log(`PASS: ${receipts.length} page/viewport combinations; starter handoff; no-JS; schema; local links; hidden TikTok/Google reviews; approved exact testimonial and three silent clips with playback; six synthetic review layouts; motion; zero external POST attempts. Evidence: ${out}`);
+  console.log(`PASS: ${receipts.length} page/viewport combinations; starter handoff; no-JS; schema; local links; confirmed TikTok and review links only; approved exact testimonial and three silent clips with playback; six synthetic review layouts; motion; zero external POST attempts. Evidence: ${out}`);
 } finally { await browser.close(); }

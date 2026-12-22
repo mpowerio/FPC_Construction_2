@@ -74,6 +74,10 @@ test('?season= previews a season for review and none clears it', () => {
   assert.equal(runAt('index.html', 'data-season-strip', '2026-11-24T12:00:00Z', '?season=none').rootHidden, true);
 });
 
+test('holiday pages carry no spring copy (operator 2026-12-21)', () => {
+  for (const file of ['holidays/index.html', 'es/fiestas/index.html']) assert.doesNotMatch(read(file), /\bspring\b|primavera/i, file);
+});
+
 test('the page offers no promo, price or sales-tax wording', () => {
   for (const file of ['holidays/index.html', 'es/fiestas/index.html']) {
     const main = read(file).split('<main id="main">')[1].split('</main>')[0].replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');

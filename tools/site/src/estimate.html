@@ -41,7 +41,7 @@
              success === true AND a non-empty booking_id string counts as captured.
              No SMS opt-in here: the form never signs anyone up for texts. -->
         <noscript><style>#estimate-form { display:none }</style></noscript>
-        <form id="estimate-form" method="post" novalidate aria-describedby="form-note" data-endpoint="{{v.endpoint}}" data-home="{{v.home}}">
+        <form id="estimate-form" action="{{v.estimate}}" method="post" novalidate aria-describedby="form-note" data-endpoint="{{v.endpoint}}" data-home="{{v.home}}">
           <div id="summary" tabindex="-1" hidden></div>
           <div id="failure" tabindex="-1" hidden></div>
 

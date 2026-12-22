@@ -24,11 +24,11 @@
             <a class="hero__call" href="sms:+18038849305" aria-label="{{t.hol.text.aria}}"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>{{t.hol.text}}</a>
           </div>
         </div>
-        <aside class="svc-aside hol-aside" aria-labelledby="spring-h">
+        <aside class="svc-aside hol-aside" aria-labelledby="plan-h">
           <div class="aside-card panel">
-            <span class="sign sign--gold">{{t.spring.label}}</span>
-            <h2 id="spring-h">{{t.spring.h}}</h2>
-            <p>{{t.spring.p}}</p>
+            <span class="sign sign--gold">{{t.plan.label}}</span>
+            <h2 id="plan-h">{{t.plan.h}}</h2>
+            <p>{{t.plan.p}}</p>
             <a class="btn btn--cta btn--block" href="{{v.estimate}}"><span>{{t.cta.estimate}}</span>{{nub}}</a>
             <a class="hero__call num" href="tel:+18038849305"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>(803) 884-9305</a>
           </div>
@@ -40,10 +40,12 @@
 
   <section class="section section--band joint area hol-work" aria-labelledby="work-h">
     <div class="wrap">
-      <div class="section-head"><h2 id="work-h" class="h2">{{t.spring.list}}</h2></div>
+      <div class="section-head"><h2 id="work-h" class="h2">{{t.plan.list}}</h2></div>
       <div class="hol-rows">{{v.holidayRows}}</div>
     </div>
   </section>
+
+  {{v.reviewAsk}}
 </main>
 {{> footer}}
 {{> bars}}

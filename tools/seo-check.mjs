@@ -63,6 +63,11 @@ for (const page of PAGES) {
     if (!business) { fail(page, 'LocalBusiness JSON-LD missing'); continue; }
     if (!types(business).includes('HomeAndConstructionBusiness')) fail(page, 'LocalBusiness should also be HomeAndConstructionBusiness');
     if (business.slogan !== SLOGAN) fail(page, 'JSON-LD slogan must be the locked slogan, verbatim');
+    const a = business.address || {};
+    if (`${a.streetAddress}, ${a.addressLocality}, ${a.addressRegion} ${a.postalCode}` !== '584 Ridge Rd, North Augusta, SC 29860') fail(page, 'address must match the Google Business Profile: 584 Ridge Rd, North Augusta, SC 29860');
+    if (business.name !== 'FPC Construction LLC') fail(page, 'business name must be FPC Construction LLC');
+    for (const city of ['North Augusta, SC', 'Aiken, SC', 'Augusta, GA']) if (!(business.areaServed || []).some((x) => x.name === city)) fail(page, `areaServed should name ${city}`);
+    if (business.aggregateRating || business.review) fail(page, 'no self-published rating or review markup');
     if (business.telephone !== '+1-803-884-9305') fail(page, 'telephone must be +1-803-884-9305');
     const headings = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)];
     if (headings.length !== 1 || !decode(headings[0]?.[1] || '')) fail(page, 'exactly one non-empty H1 required');

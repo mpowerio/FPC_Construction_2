@@ -30,7 +30,7 @@
 </script>
 
 <link rel="preload" href="/assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site/site.css?v=621370ccf3">
+<link rel="stylesheet" href="/assets/site/site.css?v=2dbd31e355">
 <link rel="icon" href="/assets/brand/favicon.ico" sizes="48x48">
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
@@ -304,7 +304,7 @@ fieldset:disabled .chip span:active { transform: none; }
              success === true AND a non-empty booking_id string counts as captured.
              No SMS opt-in here: the form never signs anyone up for texts. -->
         <noscript><style>#estimate-form { display:none }</style></noscript>
-        <form id="estimate-form" method="post" novalidate aria-describedby="form-note" data-endpoint="https://crm.fpcconstructions.com/api/public/webhook/lead-intake" data-home="/">
+        <form id="estimate-form" action="/estimate/" method="post" novalidate aria-describedby="form-note" data-endpoint="https://crm.fpcconstructions.com/api/public/webhook/lead-intake" data-home="/">
           <div id="summary" tabindex="-1" hidden></div>
           <div id="failure" tabindex="-1" hidden></div>
 
@@ -425,9 +425,9 @@ fieldset:disabled .chip span:active { transform: none; }
   <div class="wrap footer-cta">
     <div class="footer-cta__text"><h2 class="h2">Tell us about the job.</h2><p class="lead muted">Call, or send the estimate form. Filemon comes out and looks at it, free.</p></div>
     <div class="footer-cta__actions">
-
       <a class="btn btn--cta btn--block" href="/estimate/"><span>Get a free estimate</span><span class="btn__nub" aria-hidden="true"><svg><use href="#i-chev"/></svg></span></a>
       <a class="btn btn--line btn--block" href="tel:+18038849305"><span>Call <span class="num">(803) 884-9305</span></span><span class="btn__nub" aria-hidden="true"><svg><use href="#i-phone"/></svg></span></a>
+      <a class="btn btn--gold review-action" href="https://g.page/r/CeSO0fFw_IwZEAE/review" rel="noopener noreferrer"><span>Leave a Google review</span><span class="btn__nub" aria-hidden="true"><svg><use href="#i-chev"/></svg></span></a>
     </div>
   </div>
   <div class="wrap footer-grid">
@@ -456,6 +456,6 @@ fieldset:disabled .chip span:active { transform: none; }
 <script type="application/json" id="form-msgs">{"err.first":"Enter your first name.","err.last":"Enter your last name.","err.phone.req":"Enter a phone number so we can call you back.","err.phone.bad":"Enter your 10-digit phone number.","err.email":"This email looks incomplete. Check the @ and the part after it.","sum.h":"Check these before sending:","fail.h":"We couldn't confirm your request was received.","fail.p":"Your answers are still here. Try again, or call \u003ca class=\"num\" href=\"tel:+18038849305\">(803) 884-9305\u003c/a>.","fail.retry":"Try again","ok.h":"Got it. Your request is in.","ok.p":"Filemon will call you to set a time to come out.","ok.ref":"Reference number","ok.sooner":"Need it sooner? Call \u003ca class=\"num\" href=\"tel:+18038849305\">(803) 884-9305\u003c/a>.","ok.home":"Back to the home page","e.submit":"Send my estimate request","e.sending":"Sending your request…","ok.sent":"What you sent us","ok.s.name":"Name","ok.s.phone":"Phone","ok.s.email":"Email","ok.s.addr":"Property address","ok.s.type":"Job","ok.s.best":"Best time to call","ok.s.lang":"Preferred language","ok.s.details":"About the job"}</script>
 <script src="/assets/site/estimate.js" defer></script>
 <script src="/assets/site/core.js" defer></script>
-<!-- Web analytics: OFF (no token; see tools/site/build.mjs). -->
+<script src="/assets/site/analytics.js" defer></script>
 </body>
 </html>

@@ -30,7 +30,7 @@
 </script>
 
 <link rel="preload" href="/assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site/site.css?v=621370ccf3">
+<link rel="stylesheet" href="/assets/site/site.css?v=2dbd31e355">
 <link rel="icon" href="/assets/brand/favicon.ico" sizes="48x48">
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
@@ -95,15 +95,11 @@
       },
       "address": {
         "@type": "PostalAddress",
+        "streetAddress": "584 Ridge Rd",
         "addressLocality": "North Augusta",
         "addressRegion": "SC",
         "postalCode": "29860",
         "addressCountry": "US"
-      },
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 33.5018,
-        "longitude": -81.9651
       },
       "areaServed": [
         {
@@ -150,6 +146,10 @@
         {
           "@type": "City",
           "name": "Waynesboro, GA"
+        },
+        {
+          "@type": "Place",
+          "name": "Central Savannah River Area (CSRA)"
         }
       ],
       "openingHoursSpecification": [
@@ -447,9 +447,9 @@
   <div class="wrap footer-cta">
     <div class="footer-cta__text"><h2 class="h2">Tell us about the job.</h2><p class="lead muted">Call, or send the estimate form. Filemon comes out and looks at it, free.</p></div>
     <div class="footer-cta__actions">
-
       <a class="btn btn--cta btn--block" href="/estimate/"><span>Get a free estimate</span><span class="btn__nub" aria-hidden="true"><svg><use href="#i-chev"/></svg></span></a>
       <a class="btn btn--line btn--block" href="tel:+18038849305"><span>Call <span class="num">(803) 884-9305</span></span><span class="btn__nub" aria-hidden="true"><svg><use href="#i-phone"/></svg></span></a>
+      <a class="btn btn--gold review-action" href="https://g.page/r/CeSO0fFw_IwZEAE/review" rel="noopener noreferrer"><span>Leave a Google review</span><span class="btn__nub" aria-hidden="true"><svg><use href="#i-chev"/></svg></span></a>
     </div>
   </div>
   <div class="wrap footer-grid">
@@ -485,6 +485,6 @@
   <a class="btn btn--cta" href="/estimate/"><span>Free estimate</span><span class="btn__nub" aria-hidden="true"><svg><use href="#i-chev"/></svg></span></a>
 </div>
 <script src="/assets/site/core.js" defer></script>
-<!-- Web analytics: OFF (no token; see tools/site/build.mjs). -->
+<script src="/assets/site/analytics.js" defer></script>
 </body>
 </html>

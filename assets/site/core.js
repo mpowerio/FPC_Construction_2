@@ -143,7 +143,7 @@
 
   // Adapt only the known, accessible launcher in the CDN's open shadow root.
   // A selector miss restores the vendor default, never an invisible front door.
-  function adaptJJ(el, label) {
+  function adaptJJ(el, label, startLabel) {
     var root = el.shadowRoot;
     if (!root) return;
     var launcher = null, queued = false, submitVisible = false;
@@ -159,6 +159,9 @@
       return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
     }
     function protectedIntersection(box) {
+      // A phone visitor's call and estimate buttons win over the floating launcher.
+      var actions = document.querySelectorAll('main .btn, main .hero__call, .site-footer .btn');
+      for (var a = 0; a < actions.length; a++) if (intersects(box, actions[a].getBoundingClientRect())) return true;
       var forms = document.querySelectorAll('main form');
       for (var f = 0; f < forms.length; f++) {
         if (!intersects(box, forms[f].getBoundingClientRect())) continue;
@@ -182,10 +185,8 @@
       queued = false;
       if (!launcher || !root.contains(launcher)) { clearSuppression(); return; }
       var mobile = mobileJJ.matches;
-      var title = mobile ? 'Chat with JJ' : label;
-      if (launcher.getAttribute('title') !== title) launcher.setAttribute('title', title);
-      if (mobile) { launcher.setAttribute('aria-label', 'Chat with JJ'); launcher.setAttribute('lang', 'en'); }
-      else { launcher.removeAttribute('aria-label'); launcher.removeAttribute('lang'); }
+      // The phone launcher is an icon, so it carries its name, in the page language.
+      if (mobile) launcher.setAttribute('aria-label', label); else launcher.removeAttribute('aria-label');
       // Leave an intentionally opened panel and its call controls available.
       var panel = launcher.nextElementSibling;
       var expanded = panel && parseFloat(getComputedStyle(panel).opacity) > 0;
@@ -211,6 +212,21 @@
       if (!launcher.classList.contains('fpc-jj-launcher')) launcher.classList.add('fpc-jj-launcher');
       queue();
     }
+    // One tap instead of two: opening JJ also presses the widget's own "start a call" button. With
+    // the agent's terms on, that shows the recording notice; the call and the microphone still wait
+    // for the visitor to agree. If the vendor's button is not found, the panel just opens as before.
+    root.addEventListener('click', function (e) {
+      if (!launcher || e.composedPath().indexOf(launcher) < 0) return;
+      requestAnimationFrame(function () {
+        var start = Array.prototype.find.call(root.querySelectorAll('button'), function (x) { return x.getAttribute('title') === startLabel; });
+        if (!start) return;
+        start.click();
+        requestAnimationFrame(function () {
+          var terms = root.querySelector('form'); // the launcher is gone: hand keyboard and screen readers the notice
+          if (terms) { terms.setAttribute('tabindex', '-1'); terms.style.outline = 'none'; terms.focus({ preventScroll: true }); }
+        });
+      });
+    }, true); // capture: the widget removes the launcher as soon as its own handler has run
     new MutationObserver(bind).observe(root, {childList:true, subtree:true, attributes:true, attributeFilter:['title', 'class']});
     var submit = document.querySelector('#estimate-form #submit');
     if (submit && 'IntersectionObserver' in window) new IntersectionObserver(function (entries) {
@@ -253,7 +269,7 @@
     s.src = 'https://elevenlabs.io/convai-widget/index.js';
     s.async = true;
     s.addEventListener('load', function () {
-      if (window.customElements) customElements.whenDefined('elevenlabs-convai').then(function () { adaptJJ(el, FIL_TEXT['expand-text']); });
+      if (window.customElements) customElements.whenDefined('elevenlabs-convai').then(function () { adaptJJ(el, FIL_TEXT['expand-text'], FIL_TEXT['start-call-text']); });
     });
     document.body.appendChild(s);
   }

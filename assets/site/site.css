@@ -863,7 +863,7 @@ html[lang="en"].lang-going .lang__thumb { transform: translateX(100%); }
 html.lang-going .lang a { color: var(--c-ink); }
 html.lang-going .lang a.is-target { color: #fff; }
 elevenlabs-convai {
-  right: 12px; bottom: calc(80px + env(safe-area-inset-bottom));
+  right: 12px; bottom: calc(96px + env(safe-area-inset-bottom));
   /* The widget themes itself with --el-* custom properties declared on its :host; these outer
      declarations win. Vendor default was white on #3B82F6 (3.68:1). Bench Cut: white on ink
      (15.1:1) for primary buttons, ink on the input-well colour (12.4:1) for the panel and
@@ -873,11 +873,11 @@ elevenlabs-convai {
   --el-bg-color: var(--c-field); --el-text-color: #262626; --el-border-color: var(--c-field-line);
   --el-focus-color: #ED000C;
 }
-@media (min-width: 900px) { elevenlabs-convai { right: 32px; bottom: 32px; } }
+@media (min-width: 900px) { elevenlabs-convai { right: 32px; } }
 @media (max-width: 899px) {
   body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
-  elevenlabs-convai.jj-adapted { bottom: calc(12px + env(safe-area-inset-bottom)); transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out); }
-  html.jj-bar-shown elevenlabs-convai.jj-adapted { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  elevenlabs-convai.jj-adapted { bottom: calc(32px + env(safe-area-inset-bottom)); transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out); }
+  html.jj-bar-shown elevenlabs-convai.jj-adapted { bottom: calc(96px + env(safe-area-inset-bottom)); }
   elevenlabs-convai.jj-adapted.jj-suppressed { opacity: 0; transform: translateY(8px); pointer-events: none; }
 }
 .lang-hint {
@@ -939,6 +939,17 @@ elevenlabs-convai {
 .review-quote figcaption strong { color: var(--on-panel); }
 .review-quote a { color: var(--fpc-yellow); font-weight: 700; }
 .site-footer .review-action { width: 100%; justify-content: space-between; }
+
+/* Review ask: a gold button and a QR code on one asphalt panel. The button label is FPC graphite blue. */
+.review-action { color: #0f1a2e; }
+.review-ask .review-action { min-height: 56px; font-size: var(--t-18); font-weight: 800; }
+.review-ask__card { display: grid; gap: var(--s-32); padding: var(--s-32) var(--s-24); }
+.review-ask__text { display: grid; gap: var(--s-16); align-content: center; justify-items: start; }
+.review-ask__text .review-action { margin-top: var(--s-8); }
+.review-ask__qr { display: grid; gap: var(--s-12); justify-items: center; align-content: center; margin: 0; }
+.review-ask__qr figcaption { max-width: 222px; font-size: var(--t-14); font-weight: 600; color: var(--on-panel-2); text-align: center; }
+.review-qr { display: block; width: 222px; height: 222px; border-radius: var(--r-12); box-shadow: 0 0 0 2px var(--fpc-gold-hi), 0 0 0 6px rgba(20, 20, 20, .45), 0 14px 32px -12px rgba(212, 169, 55, .55); }
+@media (min-width: 700px) { .review-ask__card { grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-48); padding: var(--s-48); } }
 
 /* ---------- 18. More safety orange and FPC red (operator, 2026-11-13: "more orange and red coloring") ----------
    Orange and red are used as fills, rules and marks, never as small text on concrete (it would fail contrast). */
