@@ -380,6 +380,26 @@ Object.assign(home.es, {
   'core.public.cta': 'Consultar un proyecto comercial o público',
   'section.services': '01 / Servicios principales',
 });
+// Review ask (2026-12-22). No rating, count or promise; Google needs the reviewer's own account.
+const REVIEW_ASK = {
+  en: {
+    'reviews.ask.h': 'Are you an FPC customer?',
+    'reviews.ask.p': 'An honest Google review helps your neighbors in the CSRA decide who to call. You will need a Google account.',
+    'reviews.x': 'Share FPC on X',
+    'reviews.x.text': 'FPC Construction, North Augusta, SC. Septic, concrete and site work across the CSRA.',
+    'reviews.qr': 'Or scan with a phone camera.',
+    'reviews.qr.alt': 'QR code that opens the FPC Construction review page on Google',
+  },
+  es: {
+    'reviews.ask.h': '¿Ya es cliente de FPC?',
+    'reviews.ask.p': 'Una reseña honesta en Google ayuda a sus vecinos del CSRA a decidir a quién llamar. Necesita una cuenta de Google.',
+    'reviews.x': 'Compartir FPC en X',
+    'reviews.x.text': 'FPC Construction, North Augusta, SC. Sistemas sépticos, concreto y trabajos de terreno en toda la zona del CSRA.',
+    'reviews.qr': 'O escanee el código con la cámara del teléfono.',
+    'reviews.qr.alt': 'Código QR que abre la página de reseñas de FPC Construction en Google',
+  },
+};
+Object.assign(common.en, REVIEW_ASK.en); Object.assign(common.es, REVIEW_ASK.es);
 Object.assign(common.en, { 'media.disclosure': "Michael is also FPC's technology partner." });
 Object.assign(common.es, { 'media.disclosure': 'Michael también es el socio tecnológico de FPC.' });
 
@@ -477,7 +497,7 @@ Object.assign(home.en, HOLIDAY_STRIP.en); Object.assign(home.es, HOLIDAY_STRIP.e
 export const holiday = {
   en: {
     'meta.title': 'Happy holidays from FPC Construction | North Augusta, SC',
-    'meta.desc': 'A thank-you from the Pineda family and the FPC crew. Call or text (803) 884-9305 to get on the schedule for spring septic, concrete and site work.',
+    'meta.desc': 'A thank-you from the Pineda family and the FPC crew. Call or text (803) 884-9305 to get on the schedule for septic, concrete and site work.',
     'crumb.holidays': 'Holidays',
     'hol.sign.default': 'Happy holidays',
     'hol.sign.thanks': 'Happy Thanksgiving',
@@ -491,15 +511,15 @@ export const holiday = {
     'hol.call': 'Call',
     'hol.text': 'Text us',
     'hol.text.aria': 'Text us at (803) 884-9305',
-    'spring.label': 'Spring',
-    'spring.h': 'Get on the schedule for spring work.',
-    'spring.p': 'If you’re planning work for the spring, now is a good time to get on the list. Call or text, or send the estimate form. Filemon comes out and looks at it, free.',
-    'spring.list': 'The work we do',
+    'plan.label': 'Free estimate',
+    'plan.h': 'Planning a project? Get on the schedule.',
+    'plan.p': 'If you have work coming up, now is a good time to get on the list. Call or text, or send the estimate form. Filemon comes out and looks at it, free.',
+    'plan.list': 'The work we do',
     'crumb.aria': 'Breadcrumb',
   },
   es: {
     'meta.title': 'Felices fiestas de parte de FPC Construction | North Augusta, SC',
-    'meta.desc': 'Un mensaje de agradecimiento de la familia Pineda y el equipo de FPC. Llame o mande un texto al (803) 884-9305 para agendar su proyecto séptico, de concreto o de terreno para la primavera.',
+    'meta.desc': 'Un mensaje de agradecimiento de la familia Pineda y el equipo de FPC. Llame o mande un texto al (803) 884-9305 para agendar su proyecto séptico, de concreto o de terreno.',
     'crumb.holidays': 'Fiestas',
     'hol.sign.default': 'Felices fiestas',
     'hol.sign.thanks': 'Feliz Día de Acción de Gracias',
@@ -513,12 +533,12 @@ export const holiday = {
     'hol.call': 'Llamar',
     'hol.text': 'Mándenos un texto',
     'hol.text.aria': 'Mándenos un texto al (803) 884-9305',
-    'spring.label': 'Primavera',
-    'spring.h': 'Agende su proyecto de primavera.',
-    'spring.p': 'Si está planeando un trabajo para la primavera, ahora es buen momento para agendarlo. Llame, mande un texto o solicite un estimado. Filemon va a revisar el lugar en persona, gratis.',
-    'spring.list': 'Nuestros servicios',
+    'plan.label': 'Estimado gratis',
+    'plan.h': '¿Tiene un proyecto en mente? Agéndelo.',
+    'plan.p': 'Si está planeando un trabajo, ahora es buen momento para agendarlo. Llame, mande un texto o solicite un estimado. Filemon va a revisar el lugar en persona, gratis.',
+    'plan.list': 'Nuestros servicios',
     'crumb.aria': 'Ruta de navegación',
   },
 };
 export const HOLIDAY_PENDING_ES_KEYS = [...Object.keys(HOLIDAY_STRIP.es), ...Object.keys(holiday.es)];
-PENDING_ES_KEYS.push(...HOLIDAY_PENDING_ES_KEYS);
+PENDING_ES_KEYS.push(...HOLIDAY_PENDING_ES_KEYS, ...Object.keys(REVIEW_ASK.es));

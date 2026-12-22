@@ -51,6 +51,11 @@ try {
     assert.match(run().stderr,/business sameAs must be exactly/,`${f}: extra sameAs entry passed`);
     writeFileSync(p,c);
   }
+  // The business facts: a wrong street or a self-published rating fails.
+  for (const [from, to, why] of [['"streetAddress": "584 Ridge Rd"', '"streetAddress": "1 Main St"', /address must match/], ['"slogan":', '"aggregateRating": {"@type": "AggregateRating", "ratingValue": "5", "reviewCount": "1"},\n      "slogan":', /no self-published rating/]]) {
+    const p=join(dir,'index.html'), c=readFileSync(p,'utf8'), planted=c.replace(from,to); assert.notEqual(planted,c,'control applied');
+    writeFileSync(p,planted); assert.match(run().stderr,why); writeFileSync(p,c);
+  }
   // Stylesheets anywhere in the tree, and every linked stylesheet, are claim-checked (site PR #51 r6).
   const priv=join(dir,'privacy.html'), privClean=readFileSync(priv,'utf8');
   writeFileSync(join(dir,'footer.css'),'.site-footer::before { content: "Fully insured."; }\n');

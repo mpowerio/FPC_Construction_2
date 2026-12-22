@@ -19,6 +19,7 @@ import { whatsappUrl, tiktokProfile, youtubeChannel, TIKTOK_IN_FIELD_NOTES } fro
 import { licenseLine, licenseCredential } from './license.mjs';
 import { GC, GC_PAGES, GC_STRINGS, renderGcPage, assertReadyToPublish } from './gc.mjs';
 import { seasonScript, HOLIDAY_URL } from './holiday.mjs';
+import { assertAnalyticsDisclosed } from './analytics.mjs';
 const TIKTOK = tiktokProfile();
 const YOUTUBE = youtubeChannel();
 const WHATSAPP = whatsappUrl();
@@ -31,7 +32,7 @@ const LEAD_ENDPOINT = 'https://crm.fpcconstructions.com/api/public/webhook/lead-
 // is emitted commented out. Paste the site token from the Cloudflare dashboard and rebuild.
 const CF_WEB_ANALYTICS_TOKEN = '';
 // Sitemap lastmod for the pages built here (kept fixed so --check is deterministic).
-const LASTMOD = '2026-11-10';
+const LASTMOD = '2026-12-22';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
@@ -129,11 +130,13 @@ function business(lang) {
     image: [`${ORIGIN}/assets/img/og-1200x630.jpg`],
     knowsLanguage: ['en-US', 'es-US'],
     founder: { '@type': 'Person', name: 'Filemon Pineda', jobTitle: 'Owner' },
-    address: { '@type': 'PostalAddress', addressLocality: 'North Augusta', addressRegion: 'SC', postalCode: '29860', addressCountry: 'US' },
-    geo,
+    // Same address as the Google Business Profile and privacy.html. The coordinates are the middle of North
+    // Augusta, not the shop, so they describe the service circle only and are not claimed as the business location.
+    address: { '@type': 'PostalAddress', streetAddress: '584 Ridge Rd', addressLocality: 'North Augusta', addressRegion: 'SC', postalCode: '29860', addressCountry: 'US' },
     // 50 mi x 1,609.34 m/mi = 80,467 m
     areaServed: [{ '@type': 'GeoCircle', geoMidpoint: geo, geoRadius: '80467' },
-      ...['North Augusta, SC', 'Aiken, SC', 'Edgefield, SC', 'Augusta, GA', 'Martinez, GA', 'Evans, GA', 'Grovetown, GA', 'Thomson, GA', 'Waynesboro, GA'].map((name) => ({ '@type': 'City', name }))],
+      ...['North Augusta, SC', 'Aiken, SC', 'Edgefield, SC', 'Augusta, GA', 'Martinez, GA', 'Evans, GA', 'Grovetown, GA', 'Thomson, GA', 'Waynesboro, GA'].map((name) => ({ '@type': 'City', name })),
+      { '@type': 'Place', name: 'Central Savannah River Area (CSRA)' }],
     // Mon–Sat 7–7 confirmed by operator after Filemon phone check, 2026-11-13.
     openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '07:00', closes: '19:00' }],
     hasOfferCatalog: { '@type': 'OfferCatalog', name: lang === 'es' ? 'Servicios' : 'Services', itemListElement: SERVICES[lang].map((name) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name } })) },
@@ -160,16 +163,20 @@ function jsonld(page, lang, t, url) {
 }
 
 // ---------- Analytics ----------
-// OFF until a token exists AND privacy.html discloses it. privacy.html currently says the site
-// has no analytics, and the A2P texting campaign relies on that page, so the build refuses to
-// emit the beacon while the policy does not name Cloudflare Web Analytics. With no token, no
-// beacon markup is emitted at all (not even commented out).
+// Google Analytics 4 (operator 2026-12-21): assets/site/analytics.js, public host only. The build refuses to
+// ship it unless privacy.html names Google Analytics and this measurement ID in English AND in Spanish.
+const GA4_ID = readFileSync(join(root, 'assets', 'site', 'analytics.js'), 'utf8').match(/var ID = '([^']*)';/)[1];
+assertAnalyticsDisclosed(GA4_ID, readFileSync(join(root, 'privacy.html'), 'utf8'));
+const ga4 = GA4_ID ? '<script src="/assets/site/analytics.js" defer></script>' : '';
+// Cloudflare Web Analytics stays OFF until a token exists AND privacy.html discloses it. The A2P texting
+// campaign relies on that page, so the build refuses to emit the beacon while the policy does not name
+// Cloudflare Web Analytics.
 if (CF_WEB_ANALYTICS_TOKEN && !/Cloudflare Web Analytics/i.test(readFileSync(join(root, 'privacy.html'), 'utf8'))) {
   throw new Error('CF_WEB_ANALYTICS_TOKEN is set but privacy.html does not disclose Cloudflare Web Analytics. Update privacy.html first.');
 }
 const analytics = CF_WEB_ANALYTICS_TOKEN
-  ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: CF_WEB_ANALYTICS_TOKEN })}'></script>`
-  : '<!-- Web analytics: OFF (no token; see tools/site/build.mjs). -->';
+  ? `${ga4}<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: CF_WEB_ANALYTICS_TOKEN })}'></script>`
+  : ga4;
 
 // ---------- PayPal Pay Later message ----------
 // Languages whose pages carry the message. PayPal renders this US Pay Later message in English
@@ -189,7 +196,7 @@ const PAGES = [
   { key: 'home', tpl: 'home.html', url: { en: '/', es: '/es/' } },
   { key: 'estimate', tpl: 'estimate.html', url: { en: '/estimate/', es: '/es/estimado/' } },
   // Holiday thank-you (2026-11-21). The season copy and the home strip switch by date in the browser.
-  { key: 'holiday', tpl: 'holidays.html', url: HOLIDAY_URL, lastmod: '2026-11-21' },
+  { key: 'holiday', tpl: 'holidays.html', url: HOLIDAY_URL },
   ...services.map(service => ({ key: 'service', tpl: 'service.html', url: service.url, service })),
   // General-contractor pages: emitted only on license day (GC.enabled) or into a --gc-preview folder.
   ...(GC_ON ? Object.entries(GC_PAGES).map(([gc, url]) => ({ key: 'gc', gc, tpl: 'gc.html', url })) : []),
@@ -248,7 +255,7 @@ function render(page, lang) {
     relatedRows: page.key !== 'service' ? '' : services.filter(s => s.id !== page.service?.id).map(s => `<a class="row" href="${s.url[lang]}"><span class="row__name">${s[lang]['service.label']}</span><span class="row__desc">${s[lang]['service.h']}</span>${tnub}</a>`).join('') + `<a class="row" href="${urlOf('home', lang)}#commercial"><span class="row__name">${t('core.public.h')}</span><span class="row__desc">${t('core.public.cta')}</span>${tnub}</a>`,
     jsonld: jsonld(page.key, lang, t, ORIGIN + page.url[lang]),
     analytics,
-    reviewSummary: reviews.summary, reviewSection: reviews.section, reviewFooter: reviews.footer,
+    reviewSummary: reviews.summary, reviewSection: reviews.section, reviewFooter: reviews.footer, reviewAsk: reviews.ask,
     treeWork: page.key === 'home' ? renderTreeWork(lang, t) : '',
     whatsappHero: WHATSAPP ? `<a class="hero__wa" href="${esc(WHATSAPP)}" rel="noopener">WhatsApp <span aria-hidden="true">↗</span></a>` : '',
     whatsappFooter: WHATSAPP ? `<a class="social__text" href="${esc(WHATSAPP)}" rel="noopener">WhatsApp<span class="vh"> FPC Construction</span></a>` : '',
@@ -307,7 +314,7 @@ function sitemap() {
   }
   for (const legal of ['privacy', 'terms', 'sms-opt-in', 'es/sms-opt-in/']) rows.push(`  <url>
     <loc>${ORIGIN}/${legal}</loc>
-    <lastmod>2026-11-12</lastmod>${legal.includes('sms-opt-in') ? `
+    <lastmod>${legal === 'privacy' ? LASTMOD : '2026-11-12'}</lastmod>${legal.includes('sms-opt-in') ? `
     <xhtml:link rel="alternate" hreflang="en-US" href="${ORIGIN}/sms-opt-in"/>
     <xhtml:link rel="alternate" hreflang="es-US" href="${ORIGIN}/es/sms-opt-in/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}/sms-opt-in"/>` : ''}

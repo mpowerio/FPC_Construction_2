@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { services } from './services.mjs';
+import { publicPages } from './claim-guard.mjs';
+import { analyticsDisclosureProblems } from './analytics.mjs';
 const read = file => readFileSync(new URL('../../'+file, import.meta.url),'utf8');
 const files = ['sms-opt-in.html','es/sms-opt-in/index.html','privacy.html','terms.html'];
 const visible = html => html.replace(/<!--[\s\S]*?-->/g,'').replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/gi,'').replace(/<[^>]+>/g,' ').replace(/&(?:amp|nbsp);/g,' ').replace(/\s+/g,' ');
@@ -136,6 +138,24 @@ export function privacyTruthProblems(html) {
 }
 test('privacy page states component timing, browser storage, other sources and retention truthfully', () => {
   assert.deepEqual(privacyTruthProblems(read('privacy.html')), []);
+});
+// Google Analytics, 2026-12-22. The code and the policy change together or the build stops.
+const GA4 = read('assets/site/analytics.js').match(/var ID = '([^']*)';/)[1];
+test('Google Analytics is disclosed in both languages, and every public page carries it once', () => {
+  assert.equal(GA4, 'G-GSLXK472N9');
+  assert.deepEqual(analyticsDisclosureProblems(GA4, read('privacy.html')), []);
+  for (const file of publicPages(services)) {
+    const html = read(file);
+    assert.equal(html.split('<script src="/assets/site/analytics.js" defer></script>').length - 1, 1, file);
+    assert.doesNotMatch(html, /googletagmanager|gtag\(/, `${file}: the tag is reached only through analytics.js`);
+  }
+});
+test('the analytics disclosure guard catches each half going missing', () => {
+  const page = read('privacy.html'), cut = page.indexOf('<article class="doc" id="es"');
+  assert.match(analyticsDisclosureProblems(GA4, page.slice(0, cut).replaceAll(GA4, '') + page.slice(cut)).join(), /English/);
+  assert.match(analyticsDisclosureProblems(GA4, page.slice(0, cut) + page.slice(cut).replaceAll(GA4, '')).join(), /Spanish/);
+  assert.match(analyticsDisclosureProblems(GA4, page.replace('We use Google Analytics to', 'We have not added analytics. We')).join(), /still says/);
+  assert.equal(analyticsDisclosureProblems('', page).length, 2, 'turning analytics off must update the page too');
 });
 test('the privacy truth guard catches each planted regression', () => {
   const clean = read('privacy.html');

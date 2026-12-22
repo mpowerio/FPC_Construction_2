@@ -30,6 +30,7 @@
   var attempted = false;
   var busy = false;
   var errorKey = {};
+  var summaryShows = '';     // the messages the open summary lists
   var failedShown = false;   // the failure banner is up (carried over by the draft)
   var sentDone = false;      // a request was captured: nothing more to save
   var langTouched = false;   // the visitor picked a preferred language themselves
@@ -72,13 +73,8 @@
   }
   function check(id) { var k = rules[id](document.getElementById(id).value); setError(id, k); return !k; }
 
-  Object.keys(rules).forEach(function (id) {
-    var el = document.getElementById(id);
-    el.addEventListener('blur', function () { if (el.value || attempted) check(id); });
-    el.addEventListener('input', function () { if (errorKey[id] || attempted) check(id); });
-  });
-
-  // US phone mask, same behaviour as the previous live form
+  // US phone mask, same behaviour as the previous live form. It listens before the checks below, so
+  // they judge the number the visitor sees, not the raw keystrokes (an 11th digit is trimmed here).
   document.getElementById('phone').addEventListener('input', function (e) {
     var d = digits(e.target.value);
     if (d.length === 11 && d.charAt(0) === '1') d = d.slice(1);
@@ -88,6 +84,18 @@
     else if (d.length > 3) out = '(' + d.slice(0, 3) + ') ' + d.slice(3);
     else if (d.length > 0) out = '(' + d;
     e.target.value = out;
+  });
+
+  // While a field is edited, its error is updated or removed, never left behind: a valid answer
+  // clears it, and so does emptying the field. Required fields are checked again on send.
+  Object.keys(rules).forEach(function (id) {
+    var el = document.getElementById(id);
+    // "input" only: "change" also fires when a refused send moves focus, and would wipe its errors.
+    el.addEventListener('input', function () {
+      if (!el.value.trim()) setError(id, ''); else if (errorKey[id] || attempted) check(id);
+      syncSummary();
+    });
+    el.addEventListener('blur', function () { if (el.value.trim()) check(id); });
   });
 
   // ----- Error summary + failure banner (built with DOM nodes; messages are our own copy) -----
@@ -105,6 +113,7 @@
     return body;
   }
   function showSummary(ids, quiet) {
+    summaryShows = ids.map(function (id) { return errorKey[id]; }).join();
     if (!ids.length) { summary.hidden = true; summary.innerHTML = ''; summary.removeAttribute('role'); return; }
     var body = banner(summary, 'error');
     var h = document.createElement('h2'); h.textContent = t('sum.h'); body.appendChild(h);
@@ -116,6 +125,18 @@
     body.appendChild(ul);
     summary.hidden = false;
     if (!quiet) summary.focus();
+  }
+  // While it is open, the red summary always says what the fields say: fixed or emptied fields leave
+  // it, an error that comes back returns to it, and it closes only when no field is in error. The
+  // page scrolls by the height that changed, so the field being typed in stays where it is.
+  function syncSummary() {
+    if (summary.hidden) return;
+    var now = Object.keys(rules).filter(function (id) { return !!errorKey[id]; });
+    if (now.map(function (id) { return errorKey[id]; }).join() === summaryShows) return;
+    var field = document.activeElement, before = field.getBoundingClientRect().top;
+    showSummary(now, true);
+    var moved = field.getBoundingClientRect().top - before;
+    if (moved) window.scrollBy({ top: moved, behavior: 'instant' });
   }
   summary.addEventListener('click', function (e) {
     var a = e.target.closest('a[href^="#"]'); if (!a) return;
@@ -317,8 +338,8 @@
   function saveDraft() {
     // Nothing to keep once captured; while sending the outcome is unknown, so leave it alone.
     if (sentDone || busy) return;
-    // touched: fields showing an inline error from blur/typing (before any submit), so the twin
-    // page shows the same errors, in its own language.
+    // touched: fields showing an inline error now, so the twin page shows the same ones, in its
+    // own language, and none that the visitor already cleared.
     var touched = Object.keys(rules).filter(function (id) { return !!errorKey[id]; });
     var d = { v: 1, f: {}, r: {}, attempted: attempted, failed: failedShown, touched: touched };
     var typed = false;
@@ -348,12 +369,8 @@
       form.querySelectorAll('input[name="' + n + '"]').forEach(function (r) { if (r.value === d.r[n]) r.checked = true; });
       if (n === 'language_preference') langTouched = true;
     });
-    if (d.attempted) {
-      attempted = true;
-      showSummary(Object.keys(rules).filter(function (id) { return !check(id); }), true);
-    } else if (Array.isArray(d.touched)) {
-      d.touched.forEach(function (id) { if (rules.hasOwnProperty(id)) check(id); });
-    }
+    var shown = (Array.isArray(d.touched) ? d.touched : []).filter(function (id) { return rules.hasOwnProperty(id) && !check(id); });
+    if (d.attempted) { attempted = true; showSummary(shown, true); }
     if (d.failed) showFailure(true);
   }
   // Every language link asks first (assets/site/core.js, header toggle and Spanish hint):

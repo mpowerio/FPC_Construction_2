@@ -143,7 +143,45 @@
 
   // Adapt only the known, accessible launcher in the CDN's open shadow root.
   // A selector miss restores the vendor default, never an invisible front door.
-  function adaptJJ(el, label) {
+  // The widget's own settings, read from the very reply the widget gets (no second request, nothing changed).
+  // noticeEveryTime is true only when the agent has a recording notice and does NOT remember a yes. With a
+  // terms_key the widget keeps a yes in memory that the page cannot see, and its start button then calls at
+  // once. Anything unknown, late or failed counts as false.
+  function watchWidgetSettings() {
+    var settings = { noticeEveryTime: false }, latest = 0, realFetch = window.fetch;
+    if (typeof realFetch !== 'function') return settings;
+    window.fetch = function (input) {
+      var reply = realFetch.apply(window, arguments);
+      if (/\/v1\/convai\/agents\/[^\/]+\/widget(?:\?|$)/.test(String((input && input.url) || input))) {
+        var turn = ++latest;
+        settings.noticeEveryTime = false;
+        reply.then(function (r) { return r.clone().json(); }).then(function (body) {
+          var c = body.widget_config;
+          if (turn === latest) settings.noticeEveryTime = !c.terms_key && !!c.terms_html;
+        }).catch(function () {});
+      }
+      return reply;
+    };
+    return settings;
+  }
+  // The last word on the microphone, whatever the widget's script does or becomes: from the moment this page
+  // presses a widget button itself until the visitor presses Agree or Start, microphone requests are refused
+  // without asking. Cancel, or any other press, is not a yes. hold() says whether that is in force; if it cannot be, the page presses nothing.
+  function microphoneGate() {
+    var devices = navigator.mediaDevices, held = false, gate = null;
+    if (devices && typeof devices.getUserMedia === 'function') {
+      var real = devices.getUserMedia;
+      gate = function () {
+        return held ? Promise.reject(new DOMException('JJ waits for the visitor', 'NotAllowedError')) : real.apply(devices, arguments);
+      };
+      try { devices.getUserMedia = gate; } catch (e) {}
+    }
+    return {
+      hold: function () { held = !!gate && devices.getUserMedia === gate; return held; },
+      release: function () { held = false; }
+    };
+  }
+  function adaptJJ(el, label, startLabel, hello, settings) {
     var root = el.shadowRoot;
     if (!root) return;
     var launcher = null, queued = false, submitVisible = false;
@@ -158,14 +196,27 @@
     function intersects(a, b) {
       return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
     }
+    // Anything a visitor can press wins over the floating launcher, at every width: links, whole
+    // service rows and cards (their link covers more than its text), buttons, fields, video controls.
+    var PRESS = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, label, video';
+    function pressable(node) {
+      var hit = node && node.closest && node.closest(PRESS);
+      return !!hit && !el.contains(hit) && !hit.closest('[inert], .action-bar, .island, .lang-hint');
+    }
     function protectedIntersection(box) {
+      var items = document.querySelectorAll(PRESS);
+      for (var a = 0; a < items.length; a++) {
+        if (items[a].getClientRects().length && pressable(items[a]) && intersects(box, items[a].getBoundingClientRect())) return true;
+      }
+      // Stretched links have no box of their own, so also ask what lies under the launcher.
+      var cols = Math.ceil((box.right - box.left) / 24), rows = Math.ceil((box.bottom - box.top) / 24);
+      for (var c = 0; c <= cols; c++) for (var q = 0; q <= rows; q++) {
+        var px = box.left + 1 + (box.right - box.left - 2) * c / cols, py = box.top + 1 + (box.bottom - box.top - 2) * q / rows;
+        if (document.elementsFromPoint(px, py).some(pressable)) return true;
+      }
       var forms = document.querySelectorAll('main form');
       for (var f = 0; f < forms.length; f++) {
         if (!intersects(box, forms[f].getBoundingClientRect())) continue;
-        var controls = forms[f].querySelectorAll('input:not([type="hidden"]), select, textarea, button');
-        for (var i = 0; i < controls.length; i++) {
-          if (controls[i].getClientRects().length && intersects(box, controls[i].getBoundingClientRect())) return true;
-        }
         // Text ranges exclude the empty right-hand lane reserved in the starter.
         var walker = document.createTreeWalker(forms[f], NodeFilter.SHOW_TEXT);
         while (walker.nextNode()) {
@@ -182,10 +233,8 @@
       queued = false;
       if (!launcher || !root.contains(launcher)) { clearSuppression(); return; }
       var mobile = mobileJJ.matches;
-      var title = mobile ? 'Chat with JJ' : label;
-      if (launcher.getAttribute('title') !== title) launcher.setAttribute('title', title);
-      if (mobile) { launcher.setAttribute('aria-label', 'Chat with JJ'); launcher.setAttribute('lang', 'en'); }
-      else { launcher.removeAttribute('aria-label'); launcher.removeAttribute('lang'); }
+      // The phone launcher is an icon, so it carries its name, in the page language.
+      if (mobile) launcher.setAttribute('aria-label', label); else launcher.removeAttribute('aria-label');
       // Leave an intentionally opened panel and its call controls available.
       var panel = launcher.nextElementSibling;
       var expanded = panel && parseFloat(getComputedStyle(panel).opacity) > 0;
@@ -195,7 +244,7 @@
       var transform = getComputedStyle(el).transform;
       var dy = transform === 'none' ? 0 : new DOMMatrix(transform).m42;
       var resting = {left:box.left, right:box.right, top:box.top - dy, bottom:box.bottom - dy};
-      var hide = mobile && !expanded && (focused || submitVisible || protectedIntersection(resting));
+      var hide = !expanded && ((mobile && (focused || submitVisible)) || protectedIntersection(resting));
       el.classList.toggle('jj-suppressed', !!hide);
       el.toggleAttribute('inert', !!hide);
       if (hide) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden');
@@ -209,8 +258,58 @@
       el.classList.toggle('jj-adapted', !!launcher);
       if (!launcher) { clearSuppression(); return; }
       if (!launcher.classList.contains('fpc-jj-launcher')) launcher.classList.add('fpc-jj-launcher');
+      settle(); // the clock starts when the widget is on the page
       queue();
     }
+    // One tap instead of two: opening JJ also presses the widget's own "start a call" button, but
+    // ONLY to bring up the recording notice. That button calls at once, microphone included, when
+    // there is no notice or the widget holds a yes. So: the agent must show the notice every time
+    // (see watchWidgetSettings), the notice must be on the page, and no call may have been made yet.
+    // Otherwise JJ just opens, and the visitor presses "start" themselves.
+    var called = false, mic = microphoneGate(), settled = null;
+    // While it starts up, the widget briefly counts the notice as accepted (seen on the real script,
+    // 2026-12-22). It corrects itself within two of its frame-then-timeout rounds, so wait for six.
+    function settle() {
+      settled = settled || new Promise(function (done) {
+        (function round(left) { if (!left) return done(); requestAnimationFrame(function () { setTimeout(function () { round(left - 1); }, 0); }); })(6);
+      });
+      return settled;
+    }
+    el.addEventListener('elevenlabs-convai:call', function () { called = true; if (starting) mic.release(); });
+    var mine = false, starting = false;
+    root.addEventListener('click', function (e) {
+      var path = e.composedPath();
+      if (!launcher || path.indexOf(launcher) < 0) {
+        starting = false;
+        if (!e.isTrusted) return;
+        mine = false;
+        // A keyboard press arrives here as a trusted click too. A button we do not recognize keeps the hold.
+        var button = path.filter(function (n) { return n.tagName === 'BUTTON'; })[0];
+        if (!button) return;
+        if (/^(?:agree|accept|aceptar)$/i.test(button.textContent.trim())) mic.release();
+        // Start is a yes only if this very press begins a call. When it just brings the notice back, Agree is.
+        starting = button.getAttribute('title') === startLabel;
+        return;
+      }
+      mine = true;
+      settle().then(function () {
+        if (!mine) return; // the visitor has already pressed something in JJ themselves
+        var notice = root.querySelector('form');
+        var start = Array.prototype.find.call(root.querySelectorAll('button'), function (x) { return x.getAttribute('title') === startLabel; });
+        if (called || !settings.noticeEveryTime || !start || !notice || !notice.textContent.trim()) return;
+        if (!mic.hold()) return;
+        if (!notice.querySelector('.fpc-jj-hello')) {
+          var p = document.createElement('p');
+          p.className = 'fpc-jj-hello'; p.textContent = hello; p.style.cssText = 'margin:0 0 12px;font-weight:600;line-height:1.45';
+          notice.insertBefore(p, notice.firstChild);
+        }
+        start.click();
+        requestAnimationFrame(function () { // the launcher is gone: hand keyboard and screen readers the notice
+          notice.setAttribute('tabindex', '-1'); notice.style.outline = 'none'; notice.focus({ preventScroll: true });
+        });
+      });
+    }, true); // capture: the widget removes the launcher as soon as its own handler has run
+    root.addEventListener('click', function () { starting = false; }); // the same press, after the widget's handler
     new MutationObserver(bind).observe(root, {childList:true, subtree:true, attributes:true, attributeFilter:['title', 'class']});
     var submit = document.querySelector('#estimate-form #submit');
     if (submit && 'IntersectionObserver' in window) new IntersectionObserver(function (entries) {
@@ -238,12 +337,19 @@
     // than language) also hides the vendor's language picker, whose labels are English-only
     // ("Spanish"); visitors switch language with the page toggle instead.
     el.setAttribute('override-language', lang);
+    var settings = watchWidgetSettings(); // before the widget exists, so its first request is seen
     // Every visible control string, in the page language (the widget's documented *-text attributes).
     var FIL_TEXT = {
       en: { 'expand-text': 'Chat with JJ', 'action-text': 'Questions? Ask JJ', 'start-call-text': 'Start a call', 'end-call-text': 'End call', 'listening-text': 'Listening', 'speaking-text': 'Talk to interrupt' },
       es: { 'expand-text': 'Hablar con JJ', 'action-text': '¿Preguntas? Pregúntele a JJ', 'start-call-text': 'Iniciar llamada', 'end-call-text': 'Colgar', 'listening-text': 'Escuchando', 'speaking-text': 'Hable para interrumpir' }
     }[lang];
     Object.keys(FIL_TEXT).forEach(function (k) { el.setAttribute(k, FIL_TEXT[k]); });
+    // Said before the notice, so the browser's microphone question is no surprise. The notice itself
+    // comes from the agent, in English only today.
+    var HELLO = {
+      en: 'Hi, I’m JJ, FPC’s AI assistant. Tap Agree, then allow your microphone so I can hear you. I’ll say hello first. The call is recorded.',
+      es: 'Hola, soy JJ, el asistente de inteligencia artificial de FPC. Toque “Agree” (aceptar) y permita el micrófono para que pueda escucharle. Yo saludo primero. La llamada se graba.'
+    }[lang];
     // Orb in FPC red and yellow instead of the vendor blue/green. Button and panel colors are
     // set in base.css through the widget's --el-* variables (white on ink, 15:1).
     el.setAttribute('avatar-orb-color-1', '#ED000C');
@@ -253,7 +359,7 @@
     s.src = 'https://elevenlabs.io/convai-widget/index.js';
     s.async = true;
     s.addEventListener('load', function () {
-      if (window.customElements) customElements.whenDefined('elevenlabs-convai').then(function () { adaptJJ(el, FIL_TEXT['expand-text']); });
+      if (window.customElements) customElements.whenDefined('elevenlabs-convai').then(function () { adaptJJ(el, FIL_TEXT['expand-text'], FIL_TEXT['start-call-text'], HELLO, settings); });
     });
     document.body.appendChild(s);
   }
