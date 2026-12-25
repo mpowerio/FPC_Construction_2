@@ -24,8 +24,23 @@ test('the testimonial shows no score, and the excavator stays parked without scr
   for (const f of ['index.html', 'es/index.html']) assert.doesNotMatch(read(f), /tree-testimonial__rating|>\s*5\/5\s*</, f);
   const css = read('assets/site/site.css');
   // Every rule that moves it needs the class core.js adds, inside the no-reduced-motion query.
-  assert.doesNotMatch(css.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}\n/g, ''), /\.area[^{]*::(?:before|after)\s*\{[^}]*(?:animation:|translateX)/);
-  assert.match(css, /\.area\.is-armed\.is-digging::after \{ animation: fpc-drive/);
+  assert.doesNotMatch(css.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}\n/g, ''), /\.dig[^{]*::(?:before|after)\s*\{[^}]*(?:animation:|translateX)/);
+  assert.match(css, /\.dig\.is-armed\.is-digging::after \{ animation: fpc-drive/);
+});
+test('the home page has no estimate-steps block and still says the estimate is free and in writing', () => {
+  for (const [f, free, written] of [['index.html', /There is no charge for the visit/, /gives you a written estimate/], ['es/index.html', /La visita no tiene costo/, /estimado por escrito/]]) {
+    const html = read(f);
+    assert.doesNotMatch(html, /steps__list|id="steps-h"/, f);
+    assert.match(html, free, f); assert.match(html, written, f);
+  }
+});
+test('the excavator stands under the home facts and on the holiday page, not under "Where we work"', () => {
+  for (const f of ['index.html', 'es/index.html']) {
+    const html = read(f);
+    assert.match(html, /<\/dl>\s*<\/div>\s*(?:<!--[^>]*-->\s*)?<div class="yard dig" aria-hidden="true"><\/div>/, f);
+    assert.doesNotMatch(html, /class="[^"]*\barea\b[^"]*\bdig\b/, f);
+  }
+  for (const f of ['holidays/index.html', 'es/fiestas/index.html']) assert.match(read(f), /hol-work dig/, f);
 });
 test('the home picture is one finished job, with no second picture laid over it', () => {
   for (const [f, caption] of [['index.html', 'Timber pavilion on pavers'], ['es/index.html', 'Pabellón de madera sobre adoquines']]) {

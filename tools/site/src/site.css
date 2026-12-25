@@ -528,13 +528,13 @@ html[lang="es"] .lang__thumb { transform: translateX(100%); }
   .river span { position: absolute; left: 26px; top: 0; writing-mode: vertical-rl; white-space: nowrap; }
 }
 
-/* The excavator on the joint under "Where we work" (approved on #34). Two layers, so the arm can move.
+/* The excavator (approved on #34): on the line under the home facts, and under the holiday work list. Two layers, so the arm can move.
    Parked by default: no JavaScript or reduced motion leaves it standing, visible. Size and drive: section 22. */
-.area { position: relative; --fpc-dig: 88px; --fpc-run: calc(min(100vw, var(--wrap)) - 2 * var(--gutter) - var(--fpc-dig)); }
-.area::before, .area::after { content: ""; position: absolute; bottom: 0; right: max(var(--gutter), calc((100% - var(--wrap)) / 2 + var(--gutter))); width: var(--fpc-dig); aspect-ratio: 132 / 78; pointer-events: none; background: center / 100% 100% no-repeat; }
-.area::before { transform-origin: 59.85% 56.41%; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 78'%3E%3Cg fill='%232E2C2A' stroke='%232E2C2A' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='none' stroke-width='8' d='M79 44 49 13'/%3E%3Cpath fill='none' stroke-width='6' d='M49 13 27 45'/%3E%3Cpath fill='none' stroke-width='2.6' d='M66 43 59 25'/%3E%3Cpath stroke-width='2' d='M16 44l15 3.5-3 15.5q-12 1-15-9z'/%3E%3C/g%3E%3C/svg%3E"); }
-.area::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 78'%3E%3Cg fill='%232E2C2A' stroke='%232E2C2A' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-width='2' d='M73 60V25q0-3 3-3h17q3 0 3.6 3l2.4 14h18q5 0 5 5v16z'/%3E%3Cpath d='M82 60h30v5H82z' stroke='none'/%3E%3Crect x='64' y='64' width='64' height='13' rx='6.5' stroke-width='2'/%3E%3C/g%3E%3Cpath d='M78 27h13.5l1.9 11H78z' fill='%23B5AFA2'/%3E%3Cg fill='%23B5AFA2'%3E%3Ccircle cx='72' cy='70.5' r='2.6'/%3E%3Ccircle cx='84' cy='70.5' r='2.6'/%3E%3Ccircle cx='96' cy='70.5' r='2.6'/%3E%3Ccircle cx='108' cy='70.5' r='2.6'/%3E%3Ccircle cx='120' cy='70.5' r='2.6'/%3E%3C/g%3E%3Cpath fill='%23FF6D00' d='M101 43h17q2 0 2 2v9h-19z'/%3E%3C/svg%3E"); }
-@media (min-width: 900px) { .area { --fpc-dig: 132px; } }
+.dig { position: relative; --fpc-dig: 88px; --fpc-run: calc(min(100vw, var(--wrap)) - 2 * var(--gutter) - var(--fpc-dig)); }
+.dig::before, .dig::after { content: ""; position: absolute; bottom: 0; right: max(var(--gutter), calc((100% - var(--wrap)) / 2 + var(--gutter))); width: var(--fpc-dig); aspect-ratio: 132 / 78; pointer-events: none; background: center / 100% 100% no-repeat; }
+.dig::before { transform-origin: 59.85% 56.41%; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 78'%3E%3Cg fill='%232E2C2A' stroke='%232E2C2A' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='none' stroke-width='8' d='M79 44 49 13'/%3E%3Cpath fill='none' stroke-width='6' d='M49 13 27 45'/%3E%3Cpath fill='none' stroke-width='2.6' d='M66 43 59 25'/%3E%3Cpath stroke-width='2' d='M16 44l15 3.5-3 15.5q-12 1-15-9z'/%3E%3C/g%3E%3C/svg%3E"); }
+.dig::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 78'%3E%3Cg fill='%232E2C2A' stroke='%232E2C2A' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-width='2' d='M73 60V25q0-3 3-3h17q3 0 3.6 3l2.4 14h18q5 0 5 5v16z'/%3E%3Cpath d='M82 60h30v5H82z' stroke='none'/%3E%3Crect x='64' y='64' width='64' height='13' rx='6.5' stroke-width='2'/%3E%3C/g%3E%3Cpath d='M78 27h13.5l1.9 11H78z' fill='%23B5AFA2'/%3E%3Cg fill='%23B5AFA2'%3E%3Ccircle cx='72' cy='70.5' r='2.6'/%3E%3Ccircle cx='84' cy='70.5' r='2.6'/%3E%3Ccircle cx='96' cy='70.5' r='2.6'/%3E%3Ccircle cx='108' cy='70.5' r='2.6'/%3E%3Ccircle cx='120' cy='70.5' r='2.6'/%3E%3C/g%3E%3Cpath fill='%23FF6D00' d='M101 43h17q2 0 2 2v9h-19z'/%3E%3C/svg%3E"); }
+@media (min-width: 900px) { .dig { --fpc-dig: 132px; } }
 
 /* Questions */
 .faq__grid { display: grid; gap: var(--s-32); }
@@ -766,7 +766,7 @@ html.js.motion-ok [data-reveal].is-in { opacity: 1; transform: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-@media (forced-colors: active) { body, .section--band, .site-footer, .panel, .cred, .storycard { background-image: none; } .area::before, .area::after, .brick::before, .facts dt::before, .joint::before, .footer-legal::before { content: none; } }
+@media (forced-colors: active) { body, .section--band, .site-footer, .panel, .cred, .storycard { background-image: none; } .dig::before, .dig::after, .brick::before, .facts dt::before, .joint::before, .footer-legal::before { content: none; } }
 
 /* ---------- 13. (The Asphalt & Gold skin lives in the design system, not in the shipped CSS) ----------
    Same markup and components. Only surface, text and line tokens change. */
@@ -788,7 +788,7 @@ html.js.motion-ok [data-reveal].is-in { opacity: 1; transform: none; }
 
 /* ---------- 14. Print (capability statement) ---------- */
 @media print {
-  .skip, .util, .site-nav, .site-header__right, .island, .action-bar, .footer-cta, .social, .brick, .crumbs, .area::before, .area::after, .steps, .strip, .strip-label, .footer-grid > :last-child, [data-noprint] { display: none !important; }
+  .skip, .util, .site-nav, .site-header__right, .island, .action-bar, .footer-cta, .social, .brick, .crumbs, .dig::before, .dig::after, .steps, .strip, .strip-label, .footer-grid > :last-child, [data-noprint] { display: none !important; }
   html { font-size: 11pt; }
   [data-reveal] { opacity: 1 !important; transform: none !important; }
   .display { font-size: 26pt; } .h2 { font-size: 17pt; }
@@ -1168,15 +1168,15 @@ elevenlabs-convai.jj-adapted.jj-suppressed { opacity: 0; transform: translateY(8
 }
 
 /* The excavator (operator 2026-12-24: "I miss the moving excavator"). It drives in from the left edge, lowers its arm,
-   digs twice and parks. core.js starts it when the section comes into view. It has its own empty strip. */
-.area { --fpc-dig: 88px; --fpc-dur: 4.8s; --fpc-run: calc(100vw - var(--gutter) - var(--fpc-dig)); padding-bottom: calc(var(--fpc-dig) * 78 / 132 + 12px); }
-@media (min-width: 900px) { .area { --fpc-dig: 132px; --fpc-dur: 7s; --fpc-run: calc(100vw - max(var(--gutter), (100vw - var(--wrap)) / 2 + var(--gutter)) - var(--fpc-dig)); } }
+   digs twice and parks. core.js starts it when its strip comes into view and the page has settled. It has its own empty strip. */
+.dig { --fpc-dig: 88px; --fpc-dur: 4.8s; --fpc-run: calc(100vw - var(--gutter) - var(--fpc-dig)); }
+@media (min-width: 900px) { .dig { --fpc-dig: 132px; --fpc-dur: 7s; --fpc-run: calc(100vw - max(var(--gutter), (100vw - var(--wrap)) / 2 + var(--gutter)) - var(--fpc-dig)); } }
 @media (prefers-reduced-motion: no-preference) {
   /* Armed: waiting at the left edge. Digging: one pass, then it stays parked. */
-  .area.is-armed::after { transform: translateX(calc(-1 * var(--fpc-run))); }
-  .area.is-armed::before { transform: translateX(calc(-1 * var(--fpc-run))) rotate(11deg); }
-  .area.is-armed.is-digging::after { animation: fpc-drive var(--fpc-dur) both; }
-  .area.is-armed.is-digging::before { animation: fpc-arm var(--fpc-dur) both; }
+  .dig.is-armed::after { transform: translateX(calc(-1 * var(--fpc-run))); }
+  .dig.is-armed::before { transform: translateX(calc(-1 * var(--fpc-run))) rotate(11deg); }
+  .dig.is-armed.is-digging::after { animation: fpc-drive var(--fpc-dur) both; }
+  .dig.is-armed.is-digging::before { animation: fpc-arm var(--fpc-dur) both; }
   @keyframes fpc-drive { 0% { transform: translateX(calc(-1 * var(--fpc-run))); animation-timing-function: cubic-bezier(.3, .2, .5, 1); } 60%, 100% { transform: translateX(0); } }
   @keyframes fpc-arm {
     0% { transform: translateX(calc(-1 * var(--fpc-run))) rotate(11deg); animation-timing-function: cubic-bezier(.3, .2, .5, 1); }
@@ -1188,3 +1188,9 @@ elevenlabs-convai.jj-adapted.jj-suppressed { opacity: 0; transform: translateY(8
     100% { transform: translateX(0) rotate(0deg); }
   }
 }
+/* Home: a strip only as tall as the machine, its ground the line that closes the hero. */
+.yard { height: calc(var(--fpc-dig) * 78 / 132 + 4px); border-bottom: 1px solid var(--cut); box-shadow: 0 1px 0 var(--lip); }
+.hol-work.dig { padding-bottom: calc(var(--fpc-dig) * 78 / 132 + 12px); }
+.yard.dig::before, .yard.dig::after { bottom: 0; }
+.facts { margin-bottom: 0; }
+#services { padding-top: var(--s-24); }
