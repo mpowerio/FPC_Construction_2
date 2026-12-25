@@ -33,8 +33,8 @@ try {
   }
   // The locked paragraph cannot be removed, nor can a second heading be introduced.
   const file=join(dir,'index.html'), clean=readFileSync(file,'utf8');
-  writeFileSync(file,clean.replace(/<p class="hero__slogan"[\s\S]*?<\/p>/,''));
-  assert.match(run().stderr,/locked English slogan/);
+  writeFileSync(file,clean.replace('No job too\u00a0small.<br>','No job too\u00a0little.<br>'));
+  assert.match(run().stderr,/locked slogan headline/);
   writeFileSync(file,clean.replace('</main>','<h1>Second heading</h1></main>'));
   assert.match(run().stderr,/one non-empty H1/);
   writeFileSync(file,clean);
@@ -68,5 +68,5 @@ try {
   r=run(); assert.notEqual(r.status,0,'external stylesheet passed'); assert.match(r.stderr,/external stylesheet cannot be claim-checked/);
   writeFileSync(priv,privClean);
   assert.equal(run().status,0,'scratch baseline did not recover');
-  console.log(`Real SEO command: release-eligible scratch baseline passes; ${rejected} planted placeholders, removed slogan and duplicate H1 all fail; root-level, linked, missing and external stylesheets all fail.`);
+  console.log(`Real SEO command: release-eligible scratch baseline passes; ${rejected} planted placeholders, changed slogan headline and duplicate H1 all fail; root-level, linked, missing and external stylesheets all fail.`);
 } finally { rmSync(dir,{recursive:true,force:true}); }

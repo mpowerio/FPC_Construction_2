@@ -30,7 +30,7 @@
 </script>
 
 <link rel="preload" href="/assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site/site.css?v=83a4605f5a">
+<link rel="stylesheet" href="/assets/site/site.css?v=52a89fe1ee">
 <link rel="icon" href="/assets/brand/favicon.ico" sizes="48x48">
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
@@ -120,10 +120,10 @@
       <nav class="crumbs" aria-label="Ruta de navegación"><a href="/es/">FPC Construction</a><span aria-hidden="true">/</span><span aria-current="page">Fiestas</span></nav>
       <div class="svc-hero__grid">
         <div class="svc-hero__text">
-          <p class="hol-sign"><span class="sign sign--gold" data-season="default">Felices fiestas</span><span class="sign sign--gold" data-season="thanks" hidden>Feliz Día de Acción de Gracias</span><span class="sign sign--gold" data-season="winter" hidden>Feliz Navidad y próspero Año Nuevo</span></p>
+          <p class="hol-sign"><span class="sign sign--gold" data-season="default">Felices fiestas</span><span class="sign sign--gold" data-season="thanks" hidden>Feliz Día de Acción de Gracias</span><span class="sign sign--gold" data-season="christmas newyear" hidden>Feliz Navidad y próspero Año Nuevo</span></p>
           <h1 id="h1" class="display">Gracias de parte de la familia Pineda y el equipo de FPC.</h1>
           <p class="lead">Gracias por confiar en nosotros este año para sus trabajos de sistemas sépticos, concreto, drenaje y preparación de terreno. Nos llamaron, nos recomendaron con sus vecinos y nos dejaron trabajar en su propiedad. Eso lo valoramos mucho.</p>
-          <p class="lead"><span data-season="default">De parte de nuestra familia y de todo el equipo de FPC, les deseamos unas felices fiestas.</span><span data-season="thanks" hidden>De parte de nuestra familia y de todo el equipo de FPC, les deseamos un feliz Día de Acción de Gracias en familia.</span><span data-season="winter" hidden>De parte de nuestra familia y de todo el equipo de FPC, les deseamos una bendecida Nochebuena, una feliz Navidad y un próspero Año Nuevo.</span></p>
+          <p class="lead"><span data-season="default">De parte de nuestra familia y de todo el equipo de FPC, les deseamos unas felices fiestas.</span><span data-season="thanks" hidden>De parte de nuestra familia y de todo el equipo de FPC, les deseamos un feliz Día de Acción de Gracias en familia.</span><span data-season="christmas newyear" hidden>De parte de nuestra familia y de todo el equipo de FPC, les deseamos una bendecida Nochebuena, una feliz Navidad y un próspero Año Nuevo.</span></p>
           <p class="hol-sig">Filemon Pineda, su familia y el equipo de FPC</p>
           <div class="hero__actions" data-bar-sentinel>
             <a class="hero__call num" href="tel:+18038849305"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>Llamar (803) 884-9305</a>
@@ -141,7 +141,7 @@
         </aside>
       </div>
     </div>
-    <script>(function(){try{var S=[{"id":"thanks","from":"2026-11-23","to":"2026-11-29"},{"id":"winter","from":"2026-11-30","to":"2027-01-06"}];var seasonFor=function seasonFor(ymd, seasons) {
+    <script>(function(){try{var S=[{"id":"thanks","from":"2026-11-23","to":"2026-11-29"},{"id":"christmas","from":"2026-11-30","to":"2026-12-26"},{"id":"newyear","from":"2026-12-31","to":"2027-01-01"}];var seasonFor=function seasonFor(ymd, seasons) {
   for (var i = 0; i < seasons.length; i++) {
     if (ymd >= seasons[i].from && ymd <= seasons[i].to) return seasons[i].id;
   }
@@ -150,7 +150,7 @@
   var p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(when);
   var get = function (t) { for (var i = 0; i < p.length; i++) if (p[i].type === t) return p[i].value; return ''; };
   return get('year') + '-' + get('month') + '-' + get('day');
-};var q=(location.search.match(/[?&]season=(thanks|winter|none)\b/)||[])[1];var s=q?(q==="none"?null:q):seasonFor(augustaDate(new Date()),S);if(!s)return;var root=document.querySelector("[data-season-scope]");if(!root)return;root.hidden=false;root.setAttribute("data-season-now",s);root.querySelectorAll("[data-season]").forEach(function(el){el.hidden=el.getAttribute("data-season")!==s;});}catch(e){}})();</script>
+};var q=(location.search.match(/[?&]season=(thanks|christmas|newyear|none)\b/)||[])[1];var s=q?(q==="none"?null:q):seasonFor(augustaDate(new Date()),S);if(!s)return;var root=document.querySelector("[data-season-scope]");if(!root)return;root.hidden=false;root.setAttribute("data-season-now",s);root.querySelectorAll("[data-season]").forEach(function(el){el.hidden=(" "+el.getAttribute("data-season")+" ").indexOf(" "+s+" ")<0;});}catch(e){}})();</script>
   </section>
 
   <section class="section section--band joint area hol-work dig" aria-labelledby="work-h">

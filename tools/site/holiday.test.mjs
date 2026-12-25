@@ -9,16 +9,13 @@ import { SEASONS, seasonFor, augustaDate } from './holiday.mjs';
 const read = (f) => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
 
 test('each boundary, on both sides', () => {
-  const cases = { '2026-11-22': null, '2026-11-23': 'thanks', '2026-11-26': 'thanks', '2026-11-29': 'thanks', '2026-11-30': 'winter', '2026-12-25': 'winter', '2027-01-04': 'winter', '2027-01-05': 'winter', '2027-01-06': 'winter', '2027-01-07': null };
+  const cases = { '2026-11-22': null, '2026-11-23': 'thanks', '2026-11-29': 'thanks', '2026-11-30': 'christmas', '2026-12-24': 'christmas', '2026-12-25': 'christmas', '2026-12-26': 'christmas', '2026-12-27': null, '2026-12-30': null, '2026-12-31': 'newyear', '2027-01-01': 'newyear', '2027-01-02': null, '2027-01-06': null };
   for (const [day, want] of Object.entries(cases)) assert.equal(seasonFor(day, SEASONS), want, day);
 });
 
 test('the day is Augusta’s calendar day, not UTC', () => {
-  // EST is UTC-5 in late November.
-  assert.equal(augustaDate(new Date('2026-11-23T04:59:59Z')), '2026-11-22');
-  assert.equal(augustaDate(new Date('2026-11-23T05:00:00Z')), '2026-11-23');
-  assert.equal(augustaDate(new Date('2026-11-30T04:59:59Z')), '2026-11-29');
-  assert.equal(augustaDate(new Date('2026-11-30T05:00:00Z')), '2026-11-30');
+  // EST is UTC-5 in winter.
+  for (const [iso, day] of [['2026-12-27T04:59:59Z', '2026-12-26'], ['2026-12-27T05:00:00Z', '2026-12-27'], ['2026-12-31T04:59:59Z', '2026-12-30'], ['2026-12-31T05:00:00Z', '2026-12-31'], ['2027-01-02T04:59:59Z', '2027-01-01'], ['2027-01-02T05:00:00Z', '2027-01-02']]) assert.equal(augustaDate(new Date(iso)), day, iso);
 });
 
 // A tiny stand-in DOM built from the shipped markup: the scope element and its data-season children.
@@ -28,10 +25,10 @@ function fakeDom(html, scopeAttr) {
   const open = html.lastIndexOf('<', at);
   const tag = html.slice(open, html.indexOf('>', at) + 1);
   const end = html.indexOf('<script>(function(){', at);
-  const kids = [...html.slice(at, end).matchAll(/<[a-z]+[^>]*\bdata-season="([a-z]+)"([^>]*)>/g)].map((m) => ({
-    season: m[1], hidden: /\shidden\b/.test(m[0]), getAttribute() { return this.season; },
+  const kids = [...html.slice(at, end).matchAll(/<[a-z]+[^>]*\bdata-season="([a-z ]+)"([^>]*)>/g)].map((m) => ({
+    season: m[1], hidden: /\shidden(?=[\s>=])/.test(m[0]), getAttribute() { return this.season; },
   }));
-  const root = { hidden: /\shidden\b/.test(tag), attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, querySelectorAll: () => kids };
+  const root = { hidden: /\shidden(?=[\s>=])/.test(tag), attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, querySelectorAll: () => kids };
   return { root, kids, script: html.slice(end, html.indexOf('</script>', end)).replace('<script>', '') };
 }
 function runAt(file, scopeAttr, iso, search = '') {
@@ -43,35 +40,40 @@ function runAt(file, scopeAttr, iso, search = '') {
   return { rootHidden: dom.root.hidden, shown };
 }
 
-test('home strip (EN and ES): hidden outside the dates, the right greeting inside', () => {
-  for (const file of ['index.html', 'es/index.html']) {
-    const scope = 'data-season-strip';
-    assert.deepEqual(runAt(file, scope, '2026-11-23T04:59:59Z'), { rootHidden: true, shown: [] }, `${file} 11-22 late evening`);
-    assert.deepEqual(runAt(file, scope, '2026-11-23T05:00:00Z'), { rootHidden: false, shown: ['thanks'] }, `${file} 11-23 midnight`);
-    assert.deepEqual(runAt(file, scope, '2026-11-30T04:59:59Z'), { rootHidden: false, shown: ['thanks'] }, `${file} 11-29 late evening`);
-    assert.deepEqual(runAt(file, scope, '2026-11-30T05:00:00Z'), { rootHidden: false, shown: ['winter'] }, `${file} 11-30 midnight`);
-    assert.deepEqual(runAt(file, scope, '2027-01-07T05:00:00Z'), { rootHidden: true, shown: [] }, `${file} after New Year`);
-  }
+test('home decal (EN and ES): each date and each Eastern-time edge, with no new release', () => {
+  const cases = [
+    ['2026-12-25T12:00:00Z', ['christmas']], ['2026-12-25T02:00:00Z', ['christmas']], ['2026-12-27T04:59:59Z', ['christmas']],
+    ['2026-12-27T05:00:00Z', []], ['2026-12-28T12:00:00Z', []], ['2026-12-31T04:59:59Z', []],
+    ['2026-12-31T05:00:00Z', ['newyear']], ['2027-01-01T12:00:00Z', ['newyear']], ['2027-01-02T04:59:59Z', ['newyear']],
+    ['2027-01-02T05:00:00Z', []], ['2027-01-07T12:00:00Z', []],
+  ];
+  for (const file of ['index.html', 'es/index.html']) for (const [iso, shown] of cases)
+    assert.deepEqual(runAt(file, 'data-season-sticker', iso), { rootHidden: !shown.length, shown }, `${file} ${iso}`);
 });
 
-test('holiday page (EN and ES): default copy without a season, season copy inside the dates', () => {
+test('the holiday page keeps its winter copy for Christmas and New Year, its default otherwise', () => {
   for (const file of ['holidays/index.html', 'es/fiestas/index.html']) {
     const scope = 'data-season-scope';
-    assert.deepEqual(runAt(file, scope, '2026-11-20T12:00:00Z').shown, ['default', 'default'], `${file} before`);
-    assert.deepEqual(runAt(file, scope, '2026-11-24T12:00:00Z').shown, ['thanks', 'thanks'], `${file} Thanksgiving week`);
-    assert.deepEqual(runAt(file, scope, '2026-12-01T12:00:00Z').shown, ['winter', 'winter'], `${file} December`);
-    assert.deepEqual(runAt(file, scope, '2027-02-01T12:00:00Z').shown, ['default', 'default'], `${file} after`);
+    const shown = (iso) => runAt(file, scope, iso).shown;
+    assert.deepEqual(shown('2026-11-20T12:00:00Z'), ['default', 'default'], `${file} before`);
+    assert.deepEqual(shown('2026-11-24T12:00:00Z'), ['thanks', 'thanks'], `${file} Thanksgiving week`);
+    for (const iso of ['2026-12-25T12:00:00Z', '2027-01-01T12:00:00Z']) assert.deepEqual(shown(iso), ['christmas newyear', 'christmas newyear'], `${file} ${iso}`);
+    for (const iso of ['2026-12-28T12:00:00Z', '2027-01-02T12:00:00Z']) assert.deepEqual(shown(iso), ['default', 'default'], `${file} ${iso}`);
   }
 });
 
-test('no-JS markup: the strip is hidden and the page shows its default copy', () => {
-  for (const file of ['index.html', 'es/index.html']) assert.equal(fakeDom(read(file), 'data-season-strip').root.hidden, true, file);
+test('no-JS markup: no holiday art on the home page, default copy on the holiday page', () => {
+  for (const file of ['index.html', 'es/index.html']) {
+    const dom = fakeDom(read(file), 'data-season-sticker');
+    assert.equal(dom.root.hidden, true, file);
+    assert.deepEqual(dom.kids.map((k) => [k.season, k.hidden]), [['christmas', true], ['newyear', true]], file);
+  }
   for (const file of ['holidays/index.html', 'es/fiestas/index.html']) assert.deepEqual(fakeDom(read(file), 'data-season-scope').kids.filter((k) => !k.hidden).map((k) => k.season), ['default', 'default'], file);
 });
 
 test('?season= previews a season for review and none clears it', () => {
-  assert.deepEqual(runAt('index.html', 'data-season-strip', '2026-11-01T12:00:00Z', '?season=winter').shown, ['winter']);
-  assert.equal(runAt('index.html', 'data-season-strip', '2026-11-24T12:00:00Z', '?season=none').rootHidden, true);
+  assert.deepEqual(runAt('index.html', 'data-season-sticker', '2026-11-01T12:00:00Z', '?season=newyear').shown, ['newyear']);
+  assert.equal(runAt('index.html', 'data-season-sticker', '2026-12-25T12:00:00Z', '?season=none').rootHidden, true);
 });
 
 test('holiday pages carry no spring copy (operator 2026-12-21)', () => {

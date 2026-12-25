@@ -995,9 +995,6 @@ elevenlabs-convai.jj-adapted.jj-suppressed { opacity: 0; transform: translateY(8
 .starter .starter__note { color: var(--on-panel); }
 /* ---------- Holiday strip and page (2026-11-21). A seasonal touch built from the existing
    sign, label, panel, row and area parts; nothing else on the site changes. ---------- */
-.season-strip { border-bottom: 1px solid var(--hair); background: var(--band); }
-.season-strip__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s-16); padding-block: var(--s-4); }
-.season-strip__text { font-weight: 700; font-stretch: 104%; padding-block: var(--s-8); }
 .hol-sign { margin: 0; }
 .hol-sig { font-weight: 700; font-stretch: 104%; color: var(--ink-2); }
 .hol-sig::before { content: "— "; }
@@ -1151,8 +1148,8 @@ elevenlabs-convai.jj-adapted.jj-suppressed { opacity: 0; transform: translateY(8
 @media (max-width: 699px) { .review-ask__qr { display: none; } }
 @media (min-width: 900px) {
   .index__group + .index__group { margin-top: 0; }
-  /* The home picture starts level with the headline (the town line sits above both). */
-  .hero__photo { margin-top: 53px; }
+  /* The home picture starts level with the headline. */
+  .hero__photo { margin-top: 8px; }
   /* Tree work: the photo column is as tall as the words and clips beside it. */
   .story { align-items: stretch; }
   .story__photo { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
@@ -1194,3 +1191,56 @@ elevenlabs-convai.jj-adapted.jj-suppressed { opacity: 0; transform: translateY(8
 .yard.dig::before, .yard.dig::after { bottom: 0; }
 .facts { margin-bottom: 0; }
 #services { padding-top: var(--s-24); }
+
+/* ---------- 23. Holiday decals (operator 2026-12-24): slapped on like a truck sticker. ---------- */
+.hero__line { font-size: var(--t-18); font-weight: 800; font-stretch: 106%; line-height: 1.35; max-width: 46ch; }
+.hero__grid { position: relative; }
+.decal { justify-self: center; max-width: 100%; }
+.sticker { position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--s-12); max-width: 420px; min-height: 88px; padding: 10px 18px 10px 14px; border: 5px solid #fff; border-radius: 22px; color: #fff; text-decoration: none; transform: rotate(-3deg); box-shadow: 0 0 0 1px rgba(38, 38, 38, .35), 0 14px 26px -12px rgba(38, 20, 10, .75); }
+.sticker--xmas { background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, .07) 0 12px, transparent 12px 24px), linear-gradient(155deg, #D3141F, #9C0009); outline: 4px solid #17683A; outline-offset: -11px; }
+.sticker--ny { justify-content: center; text-align: center; overflow: hidden; padding: 16px 26px; background: radial-gradient(120% 140% at 50% 0%, #2B3A67, #111A33); outline: 3px solid var(--fpc-gold-hi); outline-offset: -10px; }
+.sticker__art { flex: none; width: 104px; height: auto; padding: 4px; border-radius: 14px; background: #F4F0E6; }
+.sticker__words { position: relative; z-index: 1; display: grid; gap: 1px; min-width: 0; }
+.sticker__big { font-size: var(--t-30); font-weight: 900; font-stretch: 118%; line-height: 1.02; letter-spacing: -.01em; text-transform: uppercase; color: #FFE9A3; text-shadow: 0 2px 0 rgba(0, 0, 0, .45); }
+.sticker__small { font-size: var(--t-14); font-weight: 700; line-height: 1.25; }
+.sticker__go { font-size: var(--t-14); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+/* Confetti: thrown once from the middle, then it rests where it landed. Still with reduced motion. */
+.confetti { position: absolute; inset: 0; pointer-events: none; }
+.confetti i { position: absolute; left: var(--x); top: var(--y); width: 8px; height: 13px; border-radius: 2px; background: var(--c); transform: rotate(var(--r)); }
+.confetti i:nth-child(1) { --x: 3%; --y: 12%; --c: #FFE9A3; --r: 20deg; } .confetti i:nth-child(2) { --x: 13%; --y: 70%; --c: #FF6D00; --r: -35deg; }
+.confetti i:nth-child(3) { --x: 3%; --y: 46%; --c: #5BD1A0; --r: 60deg; } .confetti i:nth-child(4) { --x: 18%; --y: 2%; --c: #ED000C; --r: -15deg; }
+.confetti i:nth-child(5) { --x: 30%; --y: 86%; --c: #fff; --r: 40deg; } .confetti i:nth-child(6) { --x: 45%; --y: 5%; --c: #5BD1A0; --r: -50deg; }
+.confetti i:nth-child(7) { --x: 62%; --y: 85%; --c: #FFE9A3; --r: -20deg; } .confetti i:nth-child(8) { --x: 80%; --y: 2%; --c: #FF6D00; --r: 30deg; }
+.confetti i:nth-child(9) { --x: 95%; --y: 14%; --c: #fff; --r: -60deg; } .confetti i:nth-child(10) { --x: 96%; --y: 48%; --c: #ED000C; --r: 15deg; }
+.confetti i:nth-child(11) { --x: 85%; --y: 76%; --c: #5BD1A0; --r: -40deg; } .confetti i:nth-child(12) { --x: 73%; --y: 66%; --c: #FFE9A3; --r: 55deg; }
+@media (prefers-reduced-motion: no-preference) {
+  .confetti i { animation: fpc-burst 1.5s cubic-bezier(.15, .8, .3, 1) .9s both; }
+  @keyframes fpc-burst { 0% { opacity: 0; transform: translate(calc((50 - var(--n, 50)) * 1px), 0) scale(.2); } 12% { opacity: 1; } 70% { transform: translateY(-8px) rotate(calc(var(--r) + 200deg)) scale(1.3); } 100% { opacity: 1; transform: rotate(var(--r)); } }
+  .confetti i:nth-child(-n+3) { --n: -90; } .confetti i:nth-child(n+4):nth-child(-n+6) { --n: 0; } .confetti i:nth-child(n+7):nth-child(-n+9) { --n: 100; } .confetti i:nth-child(n+10) { --n: 190; }
+}
+/* Desktop: stuck across the top of the job picture. It takes no space, so nothing moves. */
+@media (min-width: 900px) {
+  .decal { position: absolute; z-index: 3; top: -18px; right: 8px; }
+  .sticker { transform: rotate(4deg); }
+}
+@media print { .decal { display: none; } }
+@media (max-width: 599px) {
+  .sticker { gap: var(--s-8); min-height: 72px; padding: 9px 12px 9px 10px; border-width: 4px; border-radius: 18px; outline-offset: -9px; }
+  .sticker--ny { padding: 11px 18px; }
+  .sticker__art { width: 68px; }
+  .sticker__big { font-size: var(--t-21); }
+  .sticker__small, .sticker__go { font-size: var(--t-12); }
+  .page-home .hero .display { font-size: clamp(1.75rem, 8.2vw, var(--t-36)); font-stretch: 108%; }
+}
+@media (max-width: 899px) { .decal { margin-block: var(--s-8) 0; } }
+@media (min-width: 900px) {
+  .decal { top: 14px; right: 10px; }
+  .sticker { max-width: 470px; transform: rotate(3deg); }
+  .sticker__big { font-size: var(--t-24); }
+}
+/* It stays over the picture's half, so it can never reach the headline beside it. */
+@media (min-width: 900px) { .decal { display: flex; justify-content: flex-end; width: calc(50% - var(--s-48)); } .sticker { max-width: 100%; } }
+.sticker--ny { padding-inline: 34px; }
+@media (max-width: 599px) { .sticker--ny { padding-inline: 26px; } .sticker--ny .sticker__big { font-size: var(--t-18); } }
+/* The Spanish slogan is twice as long: a size down on wide screens keeps the estimate box on the first screen. */
+@media (min-width: 900px) { html[lang="es"] .page-home .hero .display { font-size: clamp(var(--t-36), 3.5vw, 3.25rem); } }

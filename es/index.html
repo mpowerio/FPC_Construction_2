@@ -30,7 +30,7 @@
 </script>
 <link rel="preload" as="image" type="image/avif" imagesrcset="/assets/img/job-pavilion-480.avif 480w, /assets/img/job-pavilion-800.avif 800w, /assets/img/job-pavilion-1200.avif 1200w, /assets/img/job-pavilion-1600.avif 1600w, /assets/img/job-pavilion-2000.avif 2000w" imagesizes="(min-width: 1360px) 1000px, (min-width: 900px) 54vw, calc(100vw - 40px)" fetchpriority="high">
 <link rel="preload" href="/assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site/site.css?v=83a4605f5a">
+<link rel="stylesheet" href="/assets/site/site.css?v=52a89fe1ee">
 <link rel="icon" href="/assets/brand/favicon.ico" sizes="48x48">
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
@@ -65,7 +65,7 @@
       "@id": "https://fpcconstructions.com/#business",
       "name": "FPC Construction LLC",
       "alternateName": "FPC Construction",
-      "slogan": "No job too small, no dream too big — FPC Construction for all your needs.",
+      "slogan": "No job too small. No dream too big.",
       "description": "Sistemas sépticos, drenaje y trabajos de terreno para casas y terrenos en toda la zona del CSRA, desde North Augusta, SC. También concreto, asfalto, techos, decks, carpintería, espacios al aire libre, cercas, pisos, demolición y trabajos eléctricos.",
       "url": "https://fpcconstructions.com/",
       "telephone": "+1-803-884-9305",
@@ -383,8 +383,24 @@
     </details>
   </div>
 </div></header>
-<div class="season-strip" data-season-strip hidden><div class="wrap season-strip__row"><p class="season-strip__text"><span data-season="thanks" hidden>Feliz Día de Acción de Gracias de parte de la familia Pineda y el equipo de FPC.</span><span data-season="winter" hidden>Feliz Navidad y próspero Año Nuevo de parte de la familia Pineda y el equipo de FPC.</span></p><a class="textlink" href="/es/fiestas/"><span class="textlink__label">Lea nuestro mensaje</span><span class="textlink__nub" aria-hidden="true"><svg><use href="#i-chev"/></svg></span></a></div></div>
-<script>(function(){try{var S=[{"id":"thanks","from":"2026-11-23","to":"2026-11-29"},{"id":"winter","from":"2026-11-30","to":"2027-01-06"}];var seasonFor=function seasonFor(ymd, seasons) {
+
+
+<main id="main">
+  <section class="hero" id="home" aria-labelledby="h1">
+    <div class="wrap">
+      <div class="hero__grid">
+        <!-- Holiday decals (operator 2026-12-24). Hidden without JavaScript; the script below shows one by Augusta date. -->
+        <div class="decal" data-season-sticker hidden>
+          <a class="sticker sticker--xmas" data-season="christmas" hidden href="/es/fiestas/">
+            <svg class="sticker__art" viewBox="0 0 132 84" aria-hidden="true" focusable="false"><g transform="translate(0 6)" fill="#2E2C2A" stroke="#2E2C2A" stroke-linecap="round" stroke-linejoin="round"><path fill="none" stroke-width="8" d="M79 44 49 13"/><path fill="none" stroke-width="6" d="M49 13 27 45"/><path stroke-width="2" d="M16 44l15 3.5-3 15.5q-12 1-15-9z"/><path stroke-width="2" d="M73 60V25q0-3 3-3h17q3 0 3.6 3l2.4 14h18q5 0 5 5v16z"/><rect x="64" y="64" width="64" height="13" rx="6.5" stroke-width="2"/><path stroke="none" fill="#F4F0E6" d="M78 27h13.5l1.9 11H78z"/><path stroke="none" fill="#FF6D00" d="M101 43h17q2 0 2 2v9h-19z"/><g stroke="none" fill="#B5AFA2"><circle cx="72" cy="70.5" r="2.6"/><circle cx="84" cy="70.5" r="2.6"/><circle cx="96" cy="70.5" r="2.6"/><circle cx="108" cy="70.5" r="2.6"/><circle cx="120" cy="70.5" r="2.6"/></g></g><path fill="#ED000C" stroke="#262626" stroke-width="1.5" stroke-linejoin="round" d="M72 27C74 14 84 4 99 6c8 1 12 7 13 14-6-7-11-6-15-3l-2 10z"/><rect x="69" y="24" width="30" height="8" rx="4" fill="#fff" stroke="#262626" stroke-width="1.5"/><circle cx="113" cy="22" r="6" fill="#fff" stroke="#262626" stroke-width="1.5"/></svg>
+            <span class="sticker__words"><span class="sticker__big">Feliz Navidad</span><span class="sticker__small">de la familia Pineda y el equipo de FPC</span><span class="sticker__go">Lea nuestro mensaje <span aria-hidden="true">→</span></span></span>
+          </a>
+          <a class="sticker sticker--ny" data-season="newyear" hidden href="/es/fiestas/">
+            <span class="confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="sticker__words"><span class="sticker__big">Feliz Año Nuevo 2027</span><span class="sticker__small">Construyamos algo grande.</span><span class="sticker__go">Lea nuestro mensaje <span aria-hidden="true">→</span></span></span>
+          </a>
+        </div>
+        <script>(function(){try{var S=[{"id":"thanks","from":"2026-11-23","to":"2026-11-29"},{"id":"christmas","from":"2026-11-30","to":"2026-12-26"},{"id":"newyear","from":"2026-12-31","to":"2027-01-01"}];var seasonFor=function seasonFor(ymd, seasons) {
   for (var i = 0; i < seasons.length; i++) {
     if (ymd >= seasons[i].from && ymd <= seasons[i].to) return seasons[i].id;
   }
@@ -393,16 +409,11 @@
   var p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(when);
   var get = function (t) { for (var i = 0; i < p.length; i++) if (p[i].type === t) return p[i].value; return ''; };
   return get('year') + '-' + get('month') + '-' + get('day');
-};var q=(location.search.match(/[?&]season=(thanks|winter|none)\b/)||[])[1];var s=q?(q==="none"?null:q):seasonFor(augustaDate(new Date()),S);if(!s)return;var root=document.querySelector("[data-season-strip]");if(!root)return;root.hidden=false;root.setAttribute("data-season-now",s);root.querySelectorAll("[data-season]").forEach(function(el){el.hidden=el.getAttribute("data-season")!==s;});}catch(e){}})();</script>
-
-<main id="main">
-  <section class="hero" id="home" aria-labelledby="h1">
-    <div class="wrap">
-      <div class="hero__grid">
+};var q=(location.search.match(/[?&]season=(thanks|christmas|newyear|none)\b/)||[])[1];var s=q?(q==="none"?null:q):seasonFor(augustaDate(new Date()),S);if(!s)return;var root=document.querySelector("[data-season-sticker]");if(!root)return;root.hidden=false;root.setAttribute("data-season-now",s);root.querySelectorAll("[data-season]").forEach(function(el){el.hidden=(" "+el.getAttribute("data-season")+" ").indexOf(" "+s+" ")<0;});}catch(e){}})();</script>
         <div class="hero__text" data-bar-sentinel>
-          <p class="label"><span class="label__mark" aria-hidden="true"></span>North Augusta · Augusta · Aiken</p>
-          <h1 id="h1" class="display">Sépticos.<br>Concreto.<br><span class="display__accent">Obras comerciales y públicas.</span></h1>
-          <p class="lead" id="about">Para su casa, su terreno y su próximo proyecto. Filemon y el equipo de FPC hacen el trabajo de terreno, el concreto y los acabados en toda la zona del CSRA.</p>
+          <h1 id="h1" class="display">Ningún trabajo es demasiado chico.<br><span class="display__accent">Ningún sueño es demasiado grande.</span></h1>
+          <p class="hero__line">Trabajos de concreto, sistemas sépticos, drenaje y construcción en North Augusta, Aiken y Augusta.</p>
+          <p class="lead" id="about">Para su casa, su terreno y su próximo proyecto. Filemon y el equipo de FPC se encargan desde el trabajo de terreno hasta los acabados.</p>
 
           <form class="starter panel estimate-start" action="/es/estimado/" method="get" aria-labelledby="start-h">
             <div class="starter__head"><span class="sign sign--gold">Estimado gratis</span><h2 id="start-h">¿Qué proyecto tiene?</h2></div>
@@ -427,7 +438,6 @@
 
           </div>
           <p class="hero__fil"><b>JJ, nuestro asistente virtual con inteligencia artificial,</b> contesta el teléfono las 24 horas, en inglés o en español. Después Filemon le da seguimiento.</p>
-          <p class="hero__slogan" lang="en">No job too small, no dream too big — FPC Construction for all your needs.</p>
         </div>
         <figure class="hero__photo bezel">
           <div class="frame"><picture><source type="image/avif" srcset="/assets/img/job-pavilion-480.avif 480w, /assets/img/job-pavilion-800.avif 800w, /assets/img/job-pavilion-1200.avif 1200w, /assets/img/job-pavilion-1600.avif 1600w, /assets/img/job-pavilion-2000.avif 2000w" sizes="(min-width: 1360px) 1000px, (min-width: 900px) 54vw, calc(100vw - 40px)"><img src="/assets/img/job-pavilion-800.webp" srcset="/assets/img/job-pavilion-480.webp 480w, /assets/img/job-pavilion-800.webp 800w, /assets/img/job-pavilion-1200.webp 1200w, /assets/img/job-pavilion-1600.webp 1600w, /assets/img/job-pavilion-2000.webp 2000w" sizes="(min-width: 1360px) 1000px, (min-width: 900px) 54vw, calc(100vw - 40px)" width="2000" height="1500" fetchpriority="high" decoding="async" alt="Pabellón de madera terminado con techo de metal sobre un patio de adoquines, junto a una casa de ladrillo"></picture></div>

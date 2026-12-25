@@ -41,6 +41,8 @@ jobs:
         run: node --test tools/site/layout.test.mjs
       - name: Excavator stays clear of the text, plays once per visit, parks with reduced motion or no JavaScript
         run: node tools/site/excavator.browser.mjs
+      - name: Holiday decals cover nothing, shift nothing, and are absent without JavaScript
+        run: node tools/site/decal.browser.mjs
       - name: Bilingual SMS policies
         run: node --test tools/site/policies.test.mjs
       - name: Prove release guard rejects planted placeholders

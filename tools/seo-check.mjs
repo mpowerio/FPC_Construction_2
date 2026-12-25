@@ -13,7 +13,9 @@ const PAGES = [
   { file: 'estimate/index.html', url: '/estimate/', twin: '/es/estimado/', lang: 'en' },
   { file: 'es/estimado/index.html', url: '/es/estimado/', twin: '/estimate/', lang: 'es' },
 ];
-const SLOGAN = 'No job too small, no dream too big — FPC Construction for all your needs.';
+// Michael ordered the slogan as the home headline (2026-12-24); these lock that wording.
+const SLOGAN = 'No job too small. No dream too big.';
+const SLOGAN_ES = 'Ningún trabajo es demasiado chico. Ningún sueño es demasiado grande.';
 const failures = [];
 const fail = (page, message) => failures.push(`${page.file}: ${message}`);
 const decode = (s) => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
@@ -71,8 +73,8 @@ for (const page of PAGES) {
     if (business.telephone !== '+1-803-884-9305') fail(page, 'telephone must be +1-803-884-9305');
     const headings = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)];
     if (headings.length !== 1 || !decode(headings[0]?.[1] || '')) fail(page, 'exactly one non-empty H1 required');
-    const slogans = [...html.matchAll(/<p\b(?=[^>]*class="[^" ]*hero__slogan[^" ]*")(?=[^>]*lang="en")[^>]*>([\s\S]*?)<\/p>/g)];
-    if (slogans.length !== 1 || decode(slogans[0]?.[1] || '') !== SLOGAN) fail(page, 'locked English slogan paragraph must appear exactly once, verbatim');
+    const want = page.lang === 'es' ? SLOGAN_ES : SLOGAN;
+    if (headings.length === 1 && decode(headings[0][1].replace(/<br>/g, ' ')) !== want) fail(page, 'locked slogan headline must be the H1, verbatim');
 
     const faq = graphs.find((n) => types(n).includes('FAQPage'));
     const visible = [...html.matchAll(/<summary>([\s\S]*?)<span class="faq__nub"/g)].map((m) => decode(m[1]));

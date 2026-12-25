@@ -3,7 +3,9 @@
 // Values may contain inline HTML (they are our own copy, never user input).
 // Spanish copy is pending review by Filemon/Danna before launch.
 
-export const SLOGAN = 'No job too small, no dream too big — FPC Construction for all your needs.';
+// Operator 2026-12-24: the slogan is the home headline.
+export const SLOGAN = 'No job too small. No dream too big.';
+export const SLOGAN_ES = 'Ningún trabajo es demasiado chico. Ningún sueño es demasiado grande.';
 export const PHONE = '(803) 884-9305';
 export const TEL = 'tel:+18038849305';
 
@@ -308,8 +310,9 @@ export const FORM_RUNTIME_KEYS = ['err.first', 'err.last', 'err.phone.req', 'err
 // November redesign copy. The locked slogan remains verbatim in the home template.
 Object.assign(home.en, {
   'hero.eyebrow': 'North Augusta · Augusta · Aiken',
-  'hero.heading': 'Septic. Concrete. Commercial &amp; public works.',
-  'hero.intro': 'For your home, your land and what comes next. Filemon and the FPC crew handle the ground work, the concrete and the finishing touches across the CSRA.',
+  'hero.heading': SLOGAN,
+  'hero.line': 'Concrete, septic, drainage and building work in North Augusta, Aiken and Augusta.',
+  'hero.intro': 'For your home, your land and what comes next. Filemon and the FPC crew handle it from the ground work to the finishing touches.',
   'hero.seework': 'See the work', 'hero.badge': 'On the job',
   'start.h': 'What are you working on?', 'start.free': 'Free estimate',
   'start.label': 'Choose your project', 'start.septic': 'Septic systems', 'start.drainage': 'Drainage & site work', 'start.other': 'Something else',
@@ -322,8 +325,9 @@ Object.assign(home.en, {
 });
 Object.assign(home.es, {
   'hero.eyebrow': 'North Augusta · Augusta · Aiken',
-  'hero.heading': 'Sépticos. Concreto. Obras comerciales y públicas.',
-  'hero.intro': 'Para su casa, su terreno y su próximo proyecto. Filemon y el equipo de FPC hacen el trabajo de terreno, el concreto y los acabados en toda la zona del CSRA.',
+  'hero.heading': SLOGAN_ES,
+  'hero.line': 'Trabajos de concreto, sistemas sépticos, drenaje y construcción en North Augusta, Aiken y Augusta.',
+  'hero.intro': 'Para su casa, su terreno y su próximo proyecto. Filemon y el equipo de FPC se encargan desde el trabajo de terreno hasta los acabados.',
   'hero.seework': 'Ver los trabajos', 'hero.badge': 'En la obra',
   'start.h': '¿Qué proyecto tiene?', 'start.free': 'Estimado gratis',
   'start.label': 'Elija su proyecto', 'start.septic': 'Sistemas sépticos', 'start.drainage': 'Drenaje y terreno', 'start.other': 'Otro trabajo',
@@ -490,7 +494,7 @@ const JOB_PHOTOS = {
   },
 };
 Object.assign(home.en, JOB_PHOTOS.en); Object.assign(home.es, JOB_PHOTOS.es);
-PENDING_ES_KEYS.push(...Object.keys(JOB_PHOTOS.es));
+PENDING_ES_KEYS.push(...Object.keys(JOB_PHOTOS.es), 'hero.heading', 'hero.line', 'hero.intro');
 
 // Holiday page + home strip (operator 2026-11-21). No offer, no prices, no sales tax, no customer
 // names. The season copy swaps by date in the browser (tools/site/holiday.mjs).
@@ -500,14 +504,14 @@ PENDING_ES_KEYS.push(...Object.keys(JOB_PHOTOS.es));
 // PENDING-ES: the Spanish below is a draft that needs a native-speaker read (HOLIDAY_PENDING_ES_KEYS).
 const HOLIDAY_STRIP = {
   en: {
-    'strip.thanks': 'Happy Thanksgiving from the Pineda family and the FPC crew.',
-    'strip.winter': 'Merry Christmas and a happy New Year from the Pineda family and the FPC crew.',
-    'strip.link': 'Read our thank-you',
+    'sticker.xmas.h': 'Merry Christmas', 'sticker.xmas.p': 'from the Pineda family and the FPC crew',
+    'sticker.ny.h': 'Happy New Year 2027', 'sticker.ny.p': 'Let’s build something big.',
+    'sticker.link': 'Read our thank-you',
   },
   es: {
-    'strip.thanks': 'Feliz Día de Acción de Gracias de parte de la familia Pineda y el equipo de FPC.',
-    'strip.winter': 'Feliz Navidad y próspero Año Nuevo de parte de la familia Pineda y el equipo de FPC.',
-    'strip.link': 'Lea nuestro mensaje',
+    'sticker.xmas.h': 'Feliz Navidad', 'sticker.xmas.p': 'de la familia Pineda y el equipo de FPC',
+    'sticker.ny.h': 'Feliz Año Nuevo 2027', 'sticker.ny.p': 'Construyamos algo grande.',
+    'sticker.link': 'Lea nuestro mensaje',
   },
 };
 Object.assign(home.en, HOLIDAY_STRIP.en); Object.assign(home.es, HOLIDAY_STRIP.es);

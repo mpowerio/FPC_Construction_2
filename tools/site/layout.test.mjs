@@ -42,6 +42,14 @@ test('the excavator stands under the home facts and on the holiday page, not und
   }
   for (const f of ['holidays/index.html', 'es/fiestas/index.html']) assert.match(read(f), /hol-work dig/, f);
 });
+test('the slogan is the headline, once, with no town bubble above it', () => {
+  for (const [f, headline] of [['index.html', 'No job too\u00a0small.<br><span class="display__accent">No dream too\u00a0big.</span>'], ['es/index.html', 'Ningún trabajo es demasiado chico.<br><span class="display__accent">Ningún sueño es demasiado grande.</span>']]) {
+    const html = read(f);
+    assert.ok(html.includes(`<h1 id="h1" class="display">${headline}</h1>`), f);
+    assert.doesNotMatch(html, /hero__slogan|<p class="label">/, f);
+    assert.match(html, /<p class="hero__line">[^<]*North Augusta, Aiken (?:and|y) Augusta\.<\/p>/, f);
+  }
+});
 test('the home picture is one finished job, with no second picture laid over it', () => {
   for (const [f, caption] of [['index.html', 'Timber pavilion on pavers'], ['es/index.html', 'Pabellón de madera sobre adoquines']]) {
     const hero = read(f).match(/<figure class="hero__photo bezel">[\s\S]*?<\/figure>/)[0];

@@ -222,7 +222,8 @@ const shots = (service, t) => (SHOTS[service.id] || SHOTS.septic).map(([img, cap
   `<figure class="shot" data-reveal><div class="frame">${picture(PIC[img], t)}</div><figcaption><span>${t(cap)}</span></figcaption></figure>`).join('\n        ');
 
 // The headline's last phrase carries the gold accent line.
-const headingHtml = (h) => { const parts = h.split(/(?<=\.)\s+/); return parts.slice(0, -1).join('<br>') + '<br><span class="display__accent">' + parts[parts.length - 1] + '</span>'; };
+// A short last pair ("too big.") stays together with a no-break space, so no line is a lone word. Long pairs may wrap.
+const headingHtml = (h) => { const parts = h.split(/(?<=\.)\s+/).map((p) => p.replace(/ (?=[^ ]+$)/, (space, at) => (p.length - p.lastIndexOf(' ', at - 1) <= 11 ? '\u00a0' : space))); return parts.slice(0, -1).join('<br>') + '<br><span class="display__accent">' + parts[parts.length - 1] + '</span>'; };
 
 function render(page, lang) {
   const dict = { ...S.common[lang], ...(page.key === 'holiday' ? { ...S.home[lang], ...serviceLabels[lang], ...S.holiday[lang] } : page.key === 'service' || page.key === 'gc' ? { ...S.home[lang], ...serviceLabels[lang], ...(page.service ? page.service[lang] : {}), ...(page.key === 'gc' ? { 'meta.title': GC_STRINGS[lang][`gc.${page.gc === 'commercial' ? 'c' : page.gc === 'capabilities' ? 'cap' : 'sub'}.meta.title`], 'meta.desc': GC_STRINGS[lang][`gc.${page.gc === 'commercial' ? 'c' : page.gc === 'capabilities' ? 'cap' : 'sub'}.meta.desc`] } : {}) } : S[page.key][lang]) };
@@ -237,7 +238,7 @@ function render(page, lang) {
     estimate: urlOf('estimate', lang),
     holidays: urlOf('holiday', lang),
     seasonScript: page.key === 'holiday' ? seasonScript('[data-season-scope]') : '',
-    stripScript: page.key === 'home' ? seasonScript('[data-season-strip]') : '',
+    stripScript: page.key === 'home' ? seasonScript('[data-season-sticker]') : '',
     holidayRows: page.key !== 'holiday' ? '' : services.map(s => `<a class="row" href="${s.url[lang]}"><span class="row__name">${s[lang]['service.label']}</span><span class="row__desc">${s[lang]['service.h']}</span>${tnub}</a>`).join(''),
     smsUrl: lang === 'es' ? '/es/sms-opt-in/' : '/sms-opt-in',
     enUrl: page.url.en, esUrl: page.url.es,
