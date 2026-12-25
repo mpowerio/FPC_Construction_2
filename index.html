@@ -412,7 +412,7 @@
 };var q=(location.search.match(/[?&]season=(thanks|christmas|newyear|none)\b/)||[])[1];var s=q?(q==="none"?null:q):seasonFor(augustaDate(new Date()),S);if(!s)return;var root=document.querySelector("[data-season-sticker]");if(!root)return;root.hidden=false;root.setAttribute("data-season-now",s);root.querySelectorAll("[data-season]").forEach(function(el){el.hidden=(" "+el.getAttribute("data-season")+" ").indexOf(" "+s+" ")<0;});}catch(e){}})();</script>
         <div class="hero__text" data-bar-sentinel>
           <h1 id="h1" class="display">No job too small.<br><span class="display__accent">No dream too big.</span></h1>
-          <p class="hero__line">Concrete, septic, drainage and building work in North Augusta, Aiken and Augusta.</p>
+          <p class="hero__line">Concrete, septic, drainage and commercial &amp; public works in North Augusta, Aiken and Augusta.</p>
           <p class="lead" id="about">For your home, your land and what comes next. Filemon and the FPC crew handle it from the ground work to the finishing touches.</p>
 
           <form class="starter panel estimate-start" action="/estimate/" method="get" aria-labelledby="start-h">

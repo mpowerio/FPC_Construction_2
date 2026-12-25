@@ -311,7 +311,7 @@ export const FORM_RUNTIME_KEYS = ['err.first', 'err.last', 'err.phone.req', 'err
 Object.assign(home.en, {
   'hero.eyebrow': 'North Augusta · Augusta · Aiken',
   'hero.heading': SLOGAN,
-  'hero.line': 'Concrete, septic, drainage and building work in North Augusta, Aiken and Augusta.',
+  'hero.line': 'Concrete, septic, drainage and commercial &amp; public works in North Augusta, Aiken and Augusta.',
   'hero.intro': 'For your home, your land and what comes next. Filemon and the FPC crew handle it from the ground work to the finishing touches.',
   'hero.seework': 'See the work', 'hero.badge': 'On the job',
   'start.h': 'What are you working on?', 'start.free': 'Free estimate',
@@ -326,7 +326,7 @@ Object.assign(home.en, {
 Object.assign(home.es, {
   'hero.eyebrow': 'North Augusta · Augusta · Aiken',
   'hero.heading': SLOGAN_ES,
-  'hero.line': 'Trabajos de concreto, sistemas sépticos, drenaje y construcción en North Augusta, Aiken y Augusta.',
+  'hero.line': 'Trabajos de concreto, sistemas sépticos, drenaje y obras comerciales y públicas en North Augusta, Aiken y Augusta.',
   'hero.intro': 'Para su casa, su terreno y su próximo proyecto. Filemon y el equipo de FPC se encargan desde el trabajo de terreno hasta los acabados.',
   'hero.seework': 'Ver los trabajos', 'hero.badge': 'En la obra',
   'start.h': '¿Qué proyecto tiene?', 'start.free': 'Estimado gratis',
