@@ -1,5 +1,5 @@
-// The added homeowner sections of the three service pages: how a visit goes, what moves the price (never a price),
-// permits and common questions. What the work includes is said once, in services.mjs.
+// The added homeowner sections of the three service pages: what moves the price (never a price), permits and common
+// questions. The visit and estimate are covered by the side card. What the work includes is said once, in services.mjs.
 //
 // Truth rules for this file:
 // - Scope stays inside what the site already publishes. No years, job counts, ratings, licenses or insurance wording.
@@ -17,13 +17,6 @@ const SCDOT_ACCESS = 'https://www.scdot.org/content/dam/scdot-legacy/business/pd
 export const details = {
   septic: {
     en: {
-      'visit.h': 'How a visit and estimate go',
-      visit: [
-        'Call, or send the estimate form. JJ, our AI assistant, answers day or night.',
-        'We call you back to set a time.',
-        'Filemon looks at the house, the yard and the area around the tank and drain field.',
-        'You get a written estimate before any work starts.',
-      ],
       'cost.h': 'What affects the cost',
       cost: [
         'New system, repair or drain field replacement.',
@@ -45,13 +38,6 @@ export const details = {
       ],
     },
     es: {
-      'visit.h': 'Cómo es la visita y el estimado',
-      visit: [
-        'Llame o mande el formulario. JJ, nuestro asistente virtual con inteligencia artificial, contesta de día y de noche.',
-        'Le llamamos para fijar la hora.',
-        'Filemon revisa la casa, el patio y la zona del tanque y del campo de drenaje.',
-        'Usted recibe un estimado por escrito antes de empezar.',
-      ],
       'cost.h': 'Qué influye en el costo',
       cost: [
         'Sistema nuevo, reparación o reemplazo del campo de drenaje.',
@@ -75,13 +61,6 @@ export const details = {
   },
   drainage: {
     en: {
-      'visit.h': 'How a visit and estimate go',
-      visit: [
-        'Call, or send the estimate form. JJ, our AI assistant, answers day or night.',
-        'We call you back to set a time.',
-        'Filemon walks the property. Tell him where water sits and how long it stays.',
-        'You get a written estimate before any work starts.',
-      ],
       'cost.h': 'What affects the cost',
       cost: [
         'How much ground is involved and how much it has to move.',
@@ -102,13 +81,6 @@ export const details = {
       ],
     },
     es: {
-      'visit.h': 'Cómo es la visita y el estimado',
-      visit: [
-        'Llame o mande el formulario. JJ, nuestro asistente virtual con inteligencia artificial, contesta de día y de noche.',
-        'Le llamamos para fijar la hora.',
-        'Filemon recorre la propiedad. Dígale dónde se junta el agua y cuánto tarda en irse.',
-        'Usted recibe un estimado por escrito antes de empezar.',
-      ],
       'cost.h': 'Qué influye en el costo',
       cost: [
         'Cuánto terreno es y cuánta tierra hay que mover.',
@@ -131,13 +103,6 @@ export const details = {
   },
   concrete: {
     en: {
-      'visit.h': 'How a visit and estimate go',
-      visit: [
-        'Call, or send the estimate form. JJ, our AI assistant, answers day or night.',
-        'We call you back to set a time.',
-        'Filemon looks at the space, how water runs across it and how a truck can reach it.',
-        'You get a written estimate before any work starts.',
-      ],
       'cost.h': 'What affects the cost',
       cost: [
         'Size, shape and thickness.',
@@ -158,13 +123,6 @@ export const details = {
       ],
     },
     es: {
-      'visit.h': 'Cómo es la visita y el estimado',
-      visit: [
-        'Llame o mande el formulario. JJ, nuestro asistente virtual con inteligencia artificial, contesta de día y de noche.',
-        'Le llamamos para fijar la hora.',
-        'Filemon revisa el espacio, por dónde corre el agua y por dónde puede llegar el camión.',
-        'Usted recibe un estimado por escrito antes de empezar.',
-      ],
       'cost.h': 'Qué influye en el costo',
       cost: [
         'Tamaño, forma y grosor.',

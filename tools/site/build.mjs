@@ -69,7 +69,7 @@ for (const service of [...services, PORCHES]) assert.deepEqual(Object.keys(servi
 for (const [id, d] of Object.entries(details)) {
   assert.deepEqual(Object.keys(d.es).sort(), Object.keys(d.en).sort(), `service details ${id}: EN and ES keys differ`);
   for (const k of Object.keys(d.en)) assert.equal(d.es[k].length > 0, d.en[k].length > 0, `service details ${id}.${k} is empty in one language`);
-  for (const k of ['visit', 'cost', 'permits', 'faqs']) assert.equal(d.es[k].length, d.en[k].length, `service details ${id}.${k}: EN and ES lengths differ`);
+  for (const k of ['cost', 'permits', 'faqs']) assert.equal(d.es[k].length, d.en[k].length, `service details ${id}.${k}: EN and ES lengths differ`);
   assert.deepEqual(d.es.permits.map((p) => p.href), d.en.permits.map((p) => p.href), `service details ${id}: permit sources differ`);
 }
 
@@ -243,7 +243,7 @@ function serviceSections(service, lang, t) {
   const list = (tag, items) => `<${tag} class="svc-list">${items.map((x) => `<li>${x}</li>`).join('')}</${tag}>`;
   const link = (href, label) => `<a class="textlink" href="${href}" rel="noopener"><span class="textlink__label">${label}</span>${tnub}</a>`;
   return {
-    before: section(d['visit.h'], list('ol', d.visit)) + section(d['cost.h'], list('ul', d.cost)),
+    before: section(d['cost.h'], list('ul', d.cost)),
     after: section(d['permits.h'], d.permits.map((p) => `<p>${p.text}</p>${link(p.href, p.label)}`).join('')) +
       section(t('service.faq.h'), d.faqs.map(([q, a]) => `<h3 class="svc-sub">${q}</h3><p>${a}</p>`).join('')),
   };
