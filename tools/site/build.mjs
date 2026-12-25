@@ -32,7 +32,7 @@ const LEAD_ENDPOINT = 'https://crm.fpcconstructions.com/api/public/webhook/lead-
 // is emitted commented out. Paste the site token from the Cloudflare dashboard and rebuild.
 const CF_WEB_ANALYTICS_TOKEN = '';
 // Sitemap lastmod for the pages built here (kept fixed so --check is deterministic).
-const LASTMOD = '2026-12-22';
+const LASTMOD = '2026-12-24';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
@@ -65,24 +65,28 @@ const partial = (name) => {
 
 // ---------- Images ----------
 const PIC = {
-  hero: { id: 'gallery-19', alt: 'hero.alt', sizes: '(min-width: 1280px) 580px, (min-width: 900px) 44vw, calc(100vw - 40px)', eager: true },
+  hero: { id: 'job-pavilion', alt: 'hero.alt', sizes: '(min-width: 900px) 52vw, calc(100vw - 40px)', eager: true },
+  deck: { id: 'job-deck', alt: 'g.deck.alt', sizes: '(min-width: 900px) 31vw, calc(100vw - 40px)' },
+  pavilion: { id: 'job-pavilion-side', alt: 'g.pav.alt', sizes: '(min-width: 900px) 31vw, calc(50vw - 28px)' },
+  roof: { id: 'job-roof', alt: 'g.roof.alt', sizes: '(min-width: 900px) 31vw, calc(50vw - 28px)' },
+  headwall: { id: 'job-headwall', alt: 'core.d.alt', sizes: '(min-width: 900px) 48vw, calc(100vw - 40px)' },
+  slab: { id: 'job-slab', alt: 'g.slab.alt', sizes: '(min-width: 900px) 48vw, calc(100vw - 40px)' },
   // defer: these sit inside Chrome's native lazy-load distance on phones, so `loading=lazy`
   // still fetched ~210 KB during the hero load. core.js loads them 600px before they scroll in.
   septic: { id: 'gallery-12', alt: 'core.s.alt', sizes: '(min-width: 1280px) 672px, (min-width: 900px) 52vw, calc(100vw - 40px)', defer: true },
-  concrete: { id: 'gallery-3', alt: 'w1.alt', sizes: '(min-width: 900px) 31vw, calc(100vw - 40px)', defer: true },
-  drainage: { id: 'gallery-9', alt: 'core.d.alt', sizes: '(min-width: 1280px) 480px, (min-width: 900px) 38vw, calc(100vw - 40px)', defer: true },
+  concrete: { id: 'job-slab', alt: 'g.slab.alt', sizes: '(min-width: 900px) 31vw, calc(100vw - 40px)', defer: true },
+  drainage: { id: 'gallery-9', alt: 'g.pipe.alt', sizes: '(min-width: 900px) 31vw, calc(100vw - 40px)' },
   w1: { id: 'gallery-3', alt: 'w1.alt', sizes: '(min-width: 1280px) 784px, (min-width: 900px) 62vw, 82vw' },
   w2: { id: 'gallery-8', alt: 'w2.alt', sizes: '(min-width: 1280px) 384px, (min-width: 900px) 31vw, 82vw' },
   w3: { id: 'project-1', alt: 'w3.alt', sizes: '(min-width: 1280px) 384px, (min-width: 900px) 31vw, 82vw' },
   w4: { id: 'gallery-7', alt: 'w4.alt', sizes: '(min-width: 1280px) 384px, (min-width: 900px) 31vw, 82vw' },
   w5: { id: 'project-5', alt: 'w5.alt', sizes: '(min-width: 1280px) 384px, (min-width: 900px) 31vw, 82vw' },
   w6: { id: 'gallery-15', alt: 'w6.alt', sizes: '(min-width: 1280px) 384px, (min-width: 900px) 31vw, 82vw' },
-  inset: { id: 'project-1', alt: 'w3.alt', sizes: '(min-width: 900px) 300px, 1px' },
-  public: { id: 'gallery-9', alt: 'core.d.alt', sizes: '(min-width: 1280px) 520px, (min-width: 900px) 40vw, calc(100vw - 40px)', defer: true },
+  public: { id: 'job-headwall', alt: 'core.d.alt', sizes: '(min-width: 900px) 31vw, calc(100vw - 40px)', defer: true },
   estimate: { id: 'gallery-14', alt: 'e.photo.alt', sizes: '(min-width: 1280px) 440px, 34vw' },
 };
 const widthsFor = (id) => {
-  const w = [480, 800, 1200].filter((x) => existsSync(join(root, 'assets', 'img', `${id}-${x}.webp`)) && existsSync(join(root, 'assets', 'img', `${id}-${x}.avif`)));
+  const w = [480, 800, 1200, 1600].filter((x) => existsSync(join(root, 'assets', 'img', `${id}-${x}.webp`)) && existsSync(join(root, 'assets', 'img', `${id}-${x}.avif`)));
   if (!w.length) throw new Error(`no images for ${id}; run node tools/site/images.mjs`);
   return w;
 };
@@ -207,6 +211,15 @@ const fileFor = (url) => join(root, url.replace(/^\//, ''), 'index.html');
 const siteCss = src('site.css');
 const cssHash = createHash('sha256').update(siteCss).digest('hex').slice(0, 10);
 const estimateCss = src('estimate.css');
+// Three equal job photos under each service page, picked to fit the service.
+const SHOTS = {
+  septic: [['w2', 'tag.septic', 'w2'], ['w4', 'tag.septic', 'w4'], ['w5', 'tag.site', 'w5']],
+  concrete: [['w6', 'tag.concrete', 'w6'], ['w3', 'tag.concrete', 'w3'], ['headwall', 'tag.concrete', 'core.d.cap']],
+  drainage: [['drainage', 'tag.site', 'g.pipe'], ['w4', 'tag.septic', 'w4'], ['w5', 'tag.site', 'w5']],
+};
+const shots = (service, t) => (SHOTS[service.id] || SHOTS.septic).map(([img, tag, cap]) =>
+  `<figure class="shot" data-reveal><div class="frame">${picture(PIC[img], t)}</div><figcaption><span class="tag">${t(tag)}</span><span>${t(cap)}</span></figcaption></figure>`).join('\n        ');
+
 // The headline's last phrase carries the gold accent line.
 const headingHtml = (h) => { const parts = h.split(/(?<=\.)\s+/); return parts.slice(0, -1).join('<br>') + '<br><span class="display__accent">' + parts[parts.length - 1] + '</span>'; };
 
@@ -241,7 +254,7 @@ function render(page, lang) {
     gcFooter: GC_ON ? `<li><a href="${GC_PAGES.capabilities[lang]}">${GC_STRINGS[lang]['gc.nav.cap']}</a></li><li><a href="${GC_PAGES.subcontractors[lang]}">${GC_STRINGS[lang]['gc.nav.subs']}</a></li>` : '',
     gcBody: page.key === 'gc' ? renderGcPage(page.gc, lang, {
       t, nub: (id = 'chev') => nub(id), tnub: () => tnub,
-      label: (no, text) => `<p class="label">${no === 'mark' ? '<span class="label__mark" aria-hidden="true"></span>' : no + ' / '}${text}</p>`,
+      label: (no, text) => (no === 'mark' ? `<p class="label"><span class="label__mark" aria-hidden="true"></span>${text}</p>` : ''),
       pic: (id, alt) => picture({ id, alt: '__raw', sizes: '(min-width: 900px) 52vw, calc(100vw - 52px)', eager: true }, (k) => (k === '__raw' ? alt : t(k)), false),
       estimateUrl: urlOf('estimate', lang), url: (k) => GC_PAGES[k][lang],
     }, { preview: !GC.enabled }) : '',
@@ -268,6 +281,7 @@ function render(page, lang) {
     drainageUrl: services.find(s => s.id === 'drainage').url[lang],
     serviceType: page.service?.type || '',
     servicePhoto: page.service ? picture({ ...PIC[page.service.photo], eager: true, defer: false, sizes: '(min-width: 900px) 44vw, calc(100vw - 40px)' }, t, false) : '',
+    shots: page.service ? shots(page.service, t) : '',
     relatedServices: services.filter(s => s.id !== page.service?.id).map(s => `<a href="${s.url[lang]}">${s[lang]['service.label']}</a>`).join(''),
     ppSlot: ppSlot(lang),
     endpoint: LEAD_ENDPOINT,
@@ -314,7 +328,7 @@ function sitemap() {
   }
   for (const legal of ['privacy', 'terms', 'sms-opt-in', 'es/sms-opt-in/']) rows.push(`  <url>
     <loc>${ORIGIN}/${legal}</loc>
-    <lastmod>${legal === 'privacy' ? LASTMOD : '2026-11-12'}</lastmod>${legal.includes('sms-opt-in') ? `
+    <lastmod>${legal === 'privacy' ? '2026-12-22' : '2026-11-12'}</lastmod>${legal.includes('sms-opt-in') ? `
     <xhtml:link rel="alternate" hreflang="en-US" href="${ORIGIN}/sms-opt-in"/>
     <xhtml:link rel="alternate" hreflang="es-US" href="${ORIGIN}/es/sms-opt-in/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}/sms-opt-in"/>` : ''}

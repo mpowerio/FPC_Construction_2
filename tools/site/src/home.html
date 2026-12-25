@@ -47,16 +47,14 @@
         </div>
         <figure class="hero__photo bezel">
           <div class="frame">{{img.hero}}</div>
-          <span class="sign sign--gold hero__stamp">{{t.hero.badge}}</span>
-          <div class="hero__inset bezel"><div class="frame">{{img.inset}}</div></div>
           <figcaption class="caption-bar"><span>{{t.hero.cap}}</span><a href="#work">{{t.hero.seework}} <span aria-hidden="true">↘</span></a></figcaption>
         </figure>
       </div>
       <dl class="facts">
         <div><dt>{{t.facts.1}}</dt><dd>{{t.facts.1v}}</dd></div>
+        <div><dt>{{t.facts.4}}</dt><dd><a class="num" href="tel:+18038849305">(803) 884-9305</a></dd></div>
         <div><dt>{{t.facts.2}}</dt><dd>{{t.facts.2v}}</dd></div>
         <div><dt>{{t.facts.3}}</dt><dd>{{t.facts.3v}}</dd></div>
-        <div><dt>{{t.facts.4}}</dt><dd><a class="num" href="tel:+18038849305">(803) 884-9305</a></dd></div>
       </dl>
     </div>
   </section>
@@ -66,23 +64,19 @@
   <section class="section" id="services" aria-labelledby="lanes-h">
     <div class="wrap">
       <div class="section-head section-head--split">
-        <p class="label">01 / {{t.section.services3}}</p>
         <h2 id="lanes-h" class="h2">{{t.lanes.h}}</h2>
         <p class="lead muted">{{t.lanes.p}}</p>
       </div>
       <div class="lanes">
         <article class="lane trade" data-reveal>
-          <span class="lane__no" aria-hidden="true">01</span>
           <div class="lane__body"><h3 class="lane__name"><a href="{{v.septicUrl}}">{{t.core.s.h}}</a></h3><p class="lane__desc">{{t.core.s.p}}</p><span class="textlink lane__cta"><span class="textlink__label">{{t.core.s.cta}}</span>{{tnub}}</span></div>
           <div class="frame">{{img.septic}}</div>
         </article>
         <article class="lane trade" data-reveal>
-          <span class="lane__no" aria-hidden="true">02</span>
           <div class="lane__body"><h3 class="lane__name"><a href="{{v.concreteUrl}}">{{t.core.c.h}}</a></h3><p class="lane__desc">{{t.core.c.p}}</p><span class="textlink lane__cta"><span class="textlink__label">{{t.core.c.cta}}</span>{{tnub}}</span></div>
           <div class="frame">{{img.concrete}}</div>
         </article>
         <article class="lane trade trade--public" id="commercial" data-reveal>
-          <span class="lane__no" aria-hidden="true">03</span>
           <div class="lane__body"><h3 class="lane__name"><a href="{{v.commercialLane}}">{{t.core.public.h}}</a></h3><p class="lane__desc">{{t.lane.public.p}}</p><span class="textlink lane__cta"><span class="textlink__label">{{t.core.public.cta}}</span>{{tnub}}</span></div>
           <figure class="lane__figure"><div class="frame">{{img.public}}</div><figcaption class="lane__cap">{{t.core.d.cap}}</figcaption></figure>
         </article>
@@ -95,7 +89,6 @@
     <div class="wrap">
       <div class="quals panel" data-reveal>
         <div class="quals__text">
-          <p class="label">02 / {{t.section.quals}}</p>
           <h2 id="quals-h" class="h2">{{t.quals.h}}</h2>
           <p class="lead">{{t.quals.p}}</p>
           <a class="btn btn--gold" href="{{v.estimate}}?type=commercial-and-public-works"><span>{{t.core.public.cta}}</span>{{nub}}</a>
@@ -114,17 +107,16 @@
     <span id="projects" class="vh"></span><span id="testimonials" class="vh"></span><span id="featured" class="vh"></span>
     <div class="section section--asphalt joint"><div class="wrap">
       <div class="section-head section-head--split">
-        <p class="label">03 / {{t.section.work3}}</p>
         <h2 id="work-h" class="h2">{{t.work.h}}</h2>
         <p class="lead muted">{{t.work.p}}</p>
       </div>
       <div class="work__grid">
-        <figure class="shot shot--lead" data-reveal><div class="frame">{{img.w1}}</div><figcaption><span class="tag">{{t.tag.concrete}}</span><span>{{t.w1}}</span></figcaption></figure>
+        <figure class="shot" data-reveal><div class="frame">{{img.deck}}</div><figcaption><span class="tag">{{t.svc.decks}}</span><span>{{t.g.deck}}</span></figcaption></figure>
+        <figure class="shot" data-reveal><div class="frame">{{img.pavilion}}</div><figcaption><span class="tag">{{t.svc.carpentry}}</span><span>{{t.g.pav}}</span></figcaption></figure>
+        <figure class="shot" data-reveal><div class="frame">{{img.roof}}</div><figcaption><span class="tag">{{t.svc.roofing}}</span><span>{{t.g.roof}}</span></figcaption></figure>
+        <figure class="shot" data-reveal><div class="frame">{{img.w3}}</div><figcaption><span class="tag">{{t.tag.concrete}}</span><span>{{t.w3}}</span></figcaption></figure>
         <figure class="shot" data-reveal><div class="frame">{{img.w2}}</div><figcaption><span class="tag">{{t.tag.septic}}</span><span>{{t.w2}}</span></figcaption></figure>
         <figure class="shot" data-reveal><div class="frame">{{img.w4}}</div><figcaption><span class="tag">{{t.tag.septic}}</span><span>{{t.w4}}</span></figcaption></figure>
-        <figure class="shot" data-reveal><div class="frame">{{img.w3}}</div><figcaption><span class="tag">{{t.tag.concrete}}</span><span>{{t.w3}}</span></figcaption></figure>
-        <figure class="shot" data-reveal><div class="frame">{{img.w5}}</div><figcaption><span class="tag">{{t.tag.site}}</span><span>{{t.w5}}</span></figcaption></figure>
-        <figure class="shot" data-reveal><div class="frame">{{img.w6}}</div><figcaption><span class="tag">{{t.tag.concrete}}</span><span>{{t.w6}}</span></figcaption></figure>
       </div>
     </div></div>
   </section>
@@ -135,7 +127,7 @@
 
   <section class="section section--asphalt joint" id="index" aria-labelledby="index-h">
     <div class="wrap index__grid">
-      <div class="index__aside"><p class="label">05 / {{t.nav.services}}</p><h2 id="index-h" class="h2">{{t.idx.h}}</h2><p class="muted">{{t.idx.p1}}</p></div>
+      <div class="index__aside"><h2 id="index-h" class="h2">{{t.idx.h}}</h2><p class="muted">{{t.idx.p1}}</p></div>
       <div class="index__groups">
         <div class="index__group"><h3>{{t.idx.g1}}</h3><ul>
           <li><a class="row" href="{{v.drainageUrl}}"><span class="row__name">{{t.core.d.h}}</span><span class="row__desc">{{t.start.drainage}}</span>{{tnub}}</a></li>
@@ -184,7 +176,7 @@
 
   <section class="section section--band joint" aria-labelledby="field-h">
     <div class="wrap field-notes__grid">
-      <div class="field-notes__text"><p class="label">06 / {{t.field.eyebrow}}</p><h2 id="field-h" class="h2">{{t.field.h}}</h2><p class="lead muted">{{t.field.p}}</p></div>
+      <div class="field-notes__text"><h2 id="field-h" class="h2">{{t.field.h}}</h2><p class="lead muted">{{t.field.p}}</p></div>
       <div class="field-notes__links"><a class="social-story panel" href="https://www.instagram.com/fpc2488" rel="noopener"><span>Instagram</span><span>{{t.field.watch}} <span aria-hidden="true">↗</span></span></a>{{v.tiktokStory}}{{v.youtubeStory}}</div>
     </div>
   </section>

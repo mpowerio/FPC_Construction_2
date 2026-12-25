@@ -474,6 +474,34 @@ Object.assign(home.en, V3_HOME.en); Object.assign(home.es, V3_HOME.es);
 for (const k of ['core.s.h', 'core.c.h', 'core.public.h', 'start.drainage']) { estimate.en[k] ??= home.en[k]; estimate.es[k] ??= home.es[k]; }
 export const PENDING_ES_KEYS = [...Object.keys(V3_COMMON.es), ...Object.keys(V3_HOME.es).filter(k => !['facts.1v'].includes(k))];
 
+// Finished-job photos from FPC's own posts (2026-12-24). Captions say only what the picture shows.
+const JOB_PHOTOS = {
+  en: {
+    'hero.alt': 'Finished timber pavilion with a metal roof on a paver patio beside a brick house',
+    'hero.cap': 'Timber pavilion on pavers',
+    'core.d.alt': 'Finished concrete headwall with a drain outlet on a straw-covered slope',
+    'core.d.cap': 'Concrete headwall and drain outlet',
+    'g.deck': 'Wood deck with railing', 'g.deck.alt': 'Three crew members standing on a new wood deck with railing and stairs',
+    'g.pav': 'Pavilion frame and patio', 'g.pav.alt': 'Timber pavilion with a gable frame over chairs on a paver patio',
+    'g.roof': 'Metal roof', 'g.roof.alt': 'Dark metal roof with a ridge cap and roof vents',
+    'g.slab.alt': 'Fresh concrete slab being smoothed with a long-handled float',
+    'g.pipe': 'Drain pipe in a red clay trench', 'g.pipe.alt': 'Drain pipe in a red clay trench beside a metal building',
+  },
+  es: {
+    'hero.alt': 'Pabellón de madera terminado con techo de metal sobre un patio de adoquines, junto a una casa de ladrillo',
+    'hero.cap': 'Pabellón de madera sobre adoquines',
+    'core.d.alt': 'Muro de concreto terminado con salida de drenaje en una ladera cubierta de paja',
+    'core.d.cap': 'Muro de concreto y salida de drenaje',
+    'g.deck': 'Deck de madera con barandal', 'g.deck.alt': 'Tres trabajadores de pie en un deck de madera nuevo con barandal y escaleras',
+    'g.pav': 'Pabellón y patio', 'g.pav.alt': 'Pabellón de madera con techo a dos aguas sobre sillas en un patio de adoquines',
+    'g.roof': 'Techo de metal', 'g.roof.alt': 'Techo de metal oscuro con cumbrera y ventilas',
+    'g.slab.alt': 'Losa de concreto fresco alisada con una llana de mango largo',
+    'g.pipe': 'Tubo de drenaje en una zanja de barro rojo', 'g.pipe.alt': 'Tubo de drenaje en una zanja de barro rojo junto a un edificio de metal',
+  },
+};
+Object.assign(home.en, JOB_PHOTOS.en); Object.assign(home.es, JOB_PHOTOS.es);
+PENDING_ES_KEYS.push(...Object.keys(JOB_PHOTOS.es));
+
 // Holiday page + home strip (operator 2026-11-21). No offer, no prices, no sales tax, no customer
 // names. The season copy swaps by date in the browser (tools/site/holiday.mjs).
 // Operator 2026-11-22: FPC's tradition is Latin Catholic. Winter copy uses Nochebuena and Feliz

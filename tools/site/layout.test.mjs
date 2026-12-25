@@ -1,0 +1,33 @@
+// Layout rules from the operator (2026-12-24): no numbered section labels, one finished job as the home picture,
+// and every job photo a page names exists on disk.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { publicPages } from './claim-guard.mjs';
+import { services } from './services.mjs';
+
+const root = new URL('../../', import.meta.url);
+const read = (f) => readFileSync(new URL(f, root), 'utf8');
+const pages = publicPages(services);
+
+test('no page carries a numbered "NN / words" label or a service number marker', () => {
+  for (const f of pages) {
+    const html = read(f);
+    assert.doesNotMatch(html, /class="label">\s*(?:\d{1,2}|[A-Z])\s*\//, f);
+    assert.doesNotMatch(html, /class="lane__no"/, f);
+  }
+});
+test('the home picture is one finished job, with no second picture laid over it', () => {
+  for (const [f, caption] of [['index.html', 'Timber pavilion on pavers'], ['es/index.html', 'Pabellón de madera sobre adoquines']]) {
+    const hero = read(f).match(/<figure class="hero__photo bezel">[\s\S]*?<\/figure>/)[0];
+    assert.equal((hero.match(/<img /g) || []).length, 1, f);
+    assert.match(hero, /src="\/assets\/img\/job-pavilion-/, f);
+    assert.ok(hero.includes(caption), `${f}: caption in the page language`);
+    assert.doesNotMatch(hero, /hero__inset|hero__stamp/, f);
+  }
+});
+test('every job photo a page names is on disk', () => {
+  const named = new Set(pages.flatMap((f) => [...read(f).matchAll(/\/assets\/img\/(job-[\w-]+\.(?:webp|avif))/g)].map((m) => m[1])));
+  assert.ok(named.size >= 12, `only ${named.size} job photo files named`);
+  for (const file of named) assert.ok(existsSync(new URL(`assets/img/${file}`, root)), file);
+});

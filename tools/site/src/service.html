@@ -14,7 +14,6 @@
       <nav class="crumbs" aria-label="Breadcrumb"><a href="{{v.home}}">FPC Construction</a><span aria-hidden="true">/</span><a href="{{v.home}}#services">{{t.crumb.services}}</a><span aria-hidden="true">/</span><span aria-current="page">{{t.service.label}}</span></nav>
       <div class="svc-hero__grid">
         <div class="svc-hero__text">
-          <p class="label">01 / {{t.service.label}}</p>
           <h1 id="h1" class="display">{{t.service.h}}</h1>
           <p class="lead">{{t.service.intro}}</p>
           <div class="hero__actions" data-bar-sentinel>
@@ -34,9 +33,8 @@
       <div class="svc-sections">
         <section class="svc-section" data-reveal><h2 class="h2">{{t.service.detail.h}}</h2><p>{{t.service.detail}}</p></section>
         <section class="svc-section" data-reveal><h2 class="h2">{{t.service.scope.h}}</h2><p>{{t.service.scope}}</p></section>
-        <section class="svc-section" data-reveal><p class="label">02 / {{t.service.before}}</p><h2 class="h2">{{t.service.prepare.h}}</h2><p>{{t.service.prepare}}</p></section>
+        <section class="svc-section" data-reveal><h2 class="h2">{{t.service.prepare.h}}</h2><p>{{t.service.prepare}}</p></section>
         <section class="qa panel" data-reveal>
-          <p><span class="sign">{{t.service.question.h}}</span></p>
           <h3>{{t.service.question}}</h3>
           <p>{{t.service.answer}}</p>
         </section>
@@ -64,11 +62,9 @@
 
   <section class="section section--asphalt joint" aria-labelledby="rel-h">
     <div class="wrap">
-      <div class="section-head"><p class="label">03 / {{t.section.work3}}</p><h2 id="rel-h" class="h2">{{t.work.h}}</h2></div>
+      <div class="section-head"><h2 id="rel-h" class="h2">{{t.work.h}}</h2></div>
       <div class="related__grid">
-        <figure class="shot" data-reveal><div class="frame">{{img.w2}}</div><figcaption><span class="tag">{{t.tag.septic}}</span><span>{{t.w2}}</span></figcaption></figure>
-        <figure class="shot" data-reveal><div class="frame">{{img.w1}}</div><figcaption><span class="tag">{{t.tag.concrete}}</span><span>{{t.w1}}</span></figcaption></figure>
-        <figure class="shot" data-reveal><div class="frame">{{img.w5}}</div><figcaption><span class="tag">{{t.tag.site}}</span><span>{{t.w5}}</span></figcaption></figure>
+        {{v.shots}}
       </div>
     </div>
   </section>
