@@ -12,6 +12,10 @@ import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as S from './strings.mjs';
+import { details } from './service-details.mjs';
+import { TOWNS } from './towns.mjs';
+import { renderJobs } from './jobs.mjs';
+import { PORCHES, assertPorchesReady } from './porches.mjs';
 import { renderReviews } from './reviews.mjs';
 import { renderTreeWork, treeMediaFiles } from './media.mjs';
 import { services, serviceLabels } from './services.mjs';
@@ -33,6 +37,8 @@ const LEAD_ENDPOINT = 'https://crm.fpcconstructions.com/api/public/webhook/lead-
 const CF_WEB_ANALYTICS_TOKEN = '';
 // Sitemap lastmod for the pages built here (kept fixed so --check is deterministic).
 const LASTMOD = '2026-12-24';
+// The service pages changed on their own date; change this one only when their text changes.
+const SERVICE_LASTMOD = '2026-12-24';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
@@ -46,6 +52,12 @@ const GC_PREVIEW = previewAt > -1 ? process.argv[previewAt + 1] : '';
 if (previewAt > -1 && !GC_PREVIEW) throw new Error('--gc-preview needs an output directory');
 assertReadyToPublish(GC);
 const GC_ON = GC.enabled || !!GC_PREVIEW;
+// --porches-preview <dir>: the held porches/decks/framing draft, for review only. Never writes into the repo.
+const porchesAt = process.argv.indexOf('--porches-preview');
+const PORCHES_PREVIEW = porchesAt > -1 ? process.argv[porchesAt + 1] : '';
+if (porchesAt > -1 && !PORCHES_PREVIEW) throw new Error('--porches-preview needs an output directory');
+assertPorchesReady(PORCHES);
+const PREVIEW = GC_PREVIEW || PORCHES_PREVIEW;
 
 // ---------- Strings: both languages must carry the same keys ----------
 for (const [name, dict] of Object.entries({ common: S.common, home: S.home, estimate: S.estimate, holiday: S.holiday })) {
@@ -53,7 +65,13 @@ for (const [name, dict] of Object.entries({ common: S.common, home: S.home, esti
   assert.deepEqual(es, en, `strings.${name}: EN and ES keys differ`);
 }
 
-for (const service of services) assert.deepEqual(Object.keys(service.en).sort(), Object.keys(service.es).sort(), `service ${service.id}: EN and ES keys differ`);
+for (const service of [...services, PORCHES]) assert.deepEqual(Object.keys(service.en).sort(), Object.keys(service.es).sort(), `service ${service.id}: EN and ES keys differ`);
+for (const [id, d] of Object.entries(details)) {
+  assert.deepEqual(Object.keys(d.es).sort(), Object.keys(d.en).sort(), `service details ${id}: EN and ES keys differ`);
+  for (const k of Object.keys(d.en)) assert.equal(d.es[k].length > 0, d.en[k].length > 0, `service details ${id}.${k} is empty in one language`);
+  for (const k of ['cost', 'permits', 'faqs']) assert.equal(d.es[k].length, d.en[k].length, `service details ${id}.${k}: EN and ES lengths differ`);
+  assert.deepEqual(d.es.permits.map((p) => p.href), d.en.permits.map((p) => p.href), `service details ${id}: permit sources differ`);
+}
 
 // ---------- Partials ----------
 const partialsSrc = src('partials.html');
@@ -118,6 +136,7 @@ const DESC = {
   en: 'Septic systems, drainage and site work for homes and land across the CSRA, from North Augusta, SC. Concrete, asphalt, roofing, decks, carpentry, outdoor living, fencing, flooring, demolition and electrical work too.',
   es: 'Sistemas sépticos, drenaje y trabajos de terreno para casas y terrenos en toda la zona del CSRA, desde North Augusta, SC. También concreto, asfalto, techos, decks, carpintería, espacios al aire libre, cercas, pisos, demolición y trabajos eléctricos.',
 };
+const CITIES = ['North Augusta, SC', 'Aiken, SC', 'Edgefield, SC', 'Augusta, GA', 'Martinez, GA', 'Evans, GA', 'Grovetown, GA', 'Thomson, GA', 'Waynesboro, GA'];
 function business(lang) {
   const geo = { '@type': 'GeoCoordinates', latitude: 33.5018, longitude: -81.9651 };
   return {
@@ -140,7 +159,7 @@ function business(lang) {
     address: { '@type': 'PostalAddress', streetAddress: '584 Ridge Rd', addressLocality: 'North Augusta', addressRegion: 'SC', postalCode: '29860', addressCountry: 'US' },
     // 50 mi x 1,609.34 m/mi = 80,467 m
     areaServed: [{ '@type': 'GeoCircle', geoMidpoint: geo, geoRadius: '80467' },
-      ...['North Augusta, SC', 'Aiken, SC', 'Edgefield, SC', 'Augusta, GA', 'Martinez, GA', 'Evans, GA', 'Grovetown, GA', 'Thomson, GA', 'Waynesboro, GA'].map((name) => ({ '@type': 'City', name })),
+      ...CITIES.map((name) => ({ '@type': 'City', name })),
       { '@type': 'Place', name: 'Central Savannah River Area (CSRA)' }],
     // Mon–Sat 7–7 confirmed by operator after Filemon phone check, 2026-11-13.
     openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '07:00', closes: '19:00' }],
@@ -162,7 +181,8 @@ function jsonld(page, lang, t, url) {
       mainEntity: [1, 2, 3, 4].map((n) => ({ '@type': 'Question', name: t(`faq.${n}q`), acceptedAnswer: { '@type': 'Answer', text: strip(t(`faq.${n}a`)) } })) });
   } else {
     graph.push(webpage);
-    if (page === 'service') graph.push(business(lang), { '@type': 'Service', '@id': `${url}#service`, name: t('service.label'), serviceType: t('service.label'), description: t('service.intro'), url, provider: { '@id': `${ORIGIN}/#business` }, areaServed: ['North Augusta, SC', 'Augusta, GA', 'Evans, GA', 'Martinez, GA', 'Aiken, SC'].map(name => ({ '@type': 'City', name })) });
+    if (page === 'service') graph.push(business(lang), { '@type': 'Service', '@id': `${url}#service`, name: t('service.label'), serviceType: t('service.label'), description: t('service.intro'), url, provider: { '@id': `${ORIGIN}/#business` }, areaServed: CITIES.map(name => ({ '@type': 'City', name })) },
+      { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumbs`, itemListElement: [['FPC Construction', `${ORIGIN}${lang === 'es' ? '/es/' : '/'}`], [t('crumb.services'), `${ORIGIN}${lang === 'es' ? '/es/' : '/'}#services`], [t('service.label'), url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) });
   }
   return ldScript({ '@context': 'https://schema.org', '@graph': graph });
 }
@@ -202,7 +222,8 @@ const PAGES = [
   { key: 'estimate', tpl: 'estimate.html', url: { en: '/estimate/', es: '/es/estimado/' } },
   // Holiday thank-you (2026-11-21). The season copy and the home strip switch by date in the browser.
   { key: 'holiday', tpl: 'holidays.html', url: HOLIDAY_URL },
-  ...services.map(service => ({ key: 'service', tpl: 'service.html', url: service.url, service })),
+  ...services.map(service => ({ key: 'service', tpl: 'service.html', url: service.url, service, lastmod: SERVICE_LASTMOD })),
+  ...(PORCHES.enabled || PORCHES_PREVIEW ? [{ key: 'service', tpl: 'service.html', url: PORCHES.url, service: PORCHES, lastmod: SERVICE_LASTMOD }] : []),
   // General-contractor pages: emitted only on license day (GC.enabled) or into a --gc-preview folder.
   ...(GC_ON ? Object.entries(GC_PAGES).map(([gc, url]) => ({ key: 'gc', gc, tpl: 'gc.html', url })) : []),
 ];
@@ -212,6 +233,21 @@ const fileFor = (url) => join(root, url.replace(/^\//, ''), 'index.html');
 const siteCss = src('site.css');
 const cssHash = createHash('sha256').update(siteCss).digest('hex').slice(0, 10);
 const estimateCss = src('estimate.css');
+// ---------- Service page sections (text from service-details.mjs, our own copy) ----------
+const townList = (t) => `<p class="muted">${t('area.p')}</p>` +
+  `<h3 class="svc-sub">${t('area.sc')}</h3><p class="muted">${TOWNS.sc.join(' · ')}</p><h3 class="svc-sub">${t('area.ga')}</h3><p class="muted">${TOWNS.ga.join(' · ')}</p><p class="muted">${t('area.note')}</p>`;
+function serviceSections(service, lang, t) {
+  const d = details[service.id]?.[lang];
+  if (!d) return { before: '', after: '' };
+  const section = (h, body) => `<section class="svc-section" data-reveal><h2 class="h2">${h}</h2>${body}</section>`;
+  const list = (tag, items) => `<${tag} class="svc-list">${items.map((x) => `<li>${x}</li>`).join('')}</${tag}>`;
+  const link = (href, label) => `<a class="textlink" href="${href}" rel="noopener"><span class="textlink__label">${label}</span>${tnub}</a>`;
+  return {
+    before: section(d['cost.h'], list('ul', d.cost)),
+    after: section(d['permits.h'], d.permits.map((p) => `<p>${p.text}</p>${link(p.href, p.label)}`).join('')) +
+      section(t('service.faq.h'), d.faqs.map(([q, a]) => `<h3 class="svc-sub">${q}</h3><p>${a}</p>`).join('')),
+  };
+}
 // Three equal job photos under each service page, picked to fit the service.
 const SHOTS = {
   septic: [['w2', 'w2'], ['w4', 'w4'], ['w5', 'w5']],
@@ -229,6 +265,7 @@ function render(page, lang) {
   const dict = { ...S.common[lang], ...(page.key === 'holiday' ? { ...S.home[lang], ...serviceLabels[lang], ...S.holiday[lang] } : page.key === 'service' || page.key === 'gc' ? { ...S.home[lang], ...serviceLabels[lang], ...(page.service ? page.service[lang] : {}), ...(page.key === 'gc' ? { 'meta.title': GC_STRINGS[lang][`gc.${page.gc === 'commercial' ? 'c' : page.gc === 'capabilities' ? 'cap' : 'sub'}.meta.title`], 'meta.desc': GC_STRINGS[lang][`gc.${page.gc === 'commercial' ? 'c' : page.gc === 'capabilities' ? 'cap' : 'sub'}.meta.desc`] } : {}) } : S[page.key][lang]) };
   const t = (k) => { if (!(k in dict)) throw new Error(`missing string ${k} (${page.key}/${lang})`); return dict[k]; };
   const reviews = renderReviews(t);
+  const sections = page.service ? serviceSections(page.service, lang, t) : { before: '', after: '' };
   const other = lang === 'en' ? 'es' : 'en';
   const cur = ' aria-current="true"';
   const hero = PIC.hero;
@@ -282,8 +319,13 @@ function render(page, lang) {
     septicUrl: services.find(s => s.id === 'septic').url[lang],
     drainageUrl: services.find(s => s.id === 'drainage').url[lang],
     serviceType: page.service?.type || '',
-    servicePhoto: page.service ? picture({ ...PIC[page.service.photo], eager: true, defer: false, sizes: '(min-width: 900px) 44vw, calc(100vw - 40px)' }, t, false) : '',
+    serviceMedia: page.service?.photo ? `<div class="svc-hero__media">\n          <figure class="bezel"><div class="frame">${picture({ ...PIC[page.service.photo], eager: true, defer: false, sizes: '(min-width: 900px) 44vw, calc(100vw - 40px)' }, t, false)}</div></figure>\n        </div>` : '',
+    serviceBefore: sections.before,
+    serviceAfter: sections.after,
+    townList: page.key === 'service' ? townList(t) : '',
     shots: page.service ? shots(page.service, t) : '',
+    jobs: page.service ? renderJobs(page.service.id, lang, t('service.jobs.h')) : '',
+    holdBanner: page.service === PORCHES && !PORCHES.enabled ? `<p class="wrap svc-hold" role="note"><b>${PORCHES.hold}</b></p>` : '',
     relatedServices: services.filter(s => s.id !== page.service?.id).map(s => `<a href="${s.url[lang]}">${s[lang]['service.label']}</a>`).join(''),
     ppSlot: ppSlot(lang),
     endpoint: LEAD_ENDPOINT,
@@ -312,6 +354,7 @@ function render(page, lang) {
   let html = expand(raw);
   if (/\{\{[^}]*\}\}/.test(html)) throw new Error(`unresolved token in ${page.key}/${lang}: ${html.match(/\{\{[^}]*\}\}/)[0]}`);
   html = html.replace('\u0000CSS\u0000', v.inlineCss).replace('\u0000LD\u0000', v.jsonld).replace(/[ \t]+$/gm, '');
+  if (page.service === PORCHES && !PORCHES.enabled) html = html.replace('content="index, follow, max-image-preview:large"', 'content="noindex, nofollow"');
   return html;
 }
 
@@ -352,7 +395,7 @@ outputs.push([join(root, 'assets', 'site', 'site.css'), siteCss]);
 let stale = 0;
 for (const [file, content] of outputs) {
   const rel = file.slice(root.length + 1);
-  if (GC_PREVIEW) { const out = join(GC_PREVIEW, rel); mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, content); continue; }
+  if (PREVIEW) { const out = join(PREVIEW, rel); mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, content); continue; }
   if (CHECK) {
     const now = existsSync(file) ? readFileSync(file, 'utf8') : null;
     if (now !== content) { stale++; console.error(`stale: ${rel} (run node tools/site/build.mjs)`); }
@@ -362,5 +405,5 @@ for (const [file, content] of outputs) {
     console.log(`wrote ${rel} ${Buffer.byteLength(content)} bytes`);
   }
 }
-if (GC_PREVIEW) console.log(`GC preview written to ${GC_PREVIEW} (not the repo)`);
+if (PREVIEW) console.log(`Preview written to ${PREVIEW} (not the repo)`);
 if (CHECK) { if (stale) process.exit(1); console.log(`all ${outputs.length} built files match their sources`); }
