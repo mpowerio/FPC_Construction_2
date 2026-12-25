@@ -484,7 +484,7 @@ const JOB_PHOTOS = {
     'g.deck': 'Wood deck with railing', 'g.deck.alt': 'Three crew members standing on a new wood deck with railing and stairs',
     'g.pav': 'Pavilion frame and patio', 'g.pav.alt': 'Timber pavilion with a gable frame over chairs on a paver patio',
     'g.roof': 'Metal roof', 'g.roof.alt': 'Dark metal roof with a ridge cap and roof vents',
-    'g.slab.alt': 'Fresh concrete slab being smoothed with a long-handled float',
+    'g.slab': 'Fresh concrete slab in its wood forms', 'g.slab.alt': 'Fresh concrete slab being smoothed with a long-handled float',
     'g.pipe': 'Drain pipe in a red clay trench', 'g.pipe.alt': 'Drain pipe in a red clay trench beside a metal building',
   },
   es: {
@@ -495,7 +495,7 @@ const JOB_PHOTOS = {
     'g.deck': 'Deck de madera con barandal', 'g.deck.alt': 'Tres trabajadores de pie en un deck de madera nuevo con barandal y escaleras',
     'g.pav': 'Pabellón y patio', 'g.pav.alt': 'Pabellón de madera con techo a dos aguas sobre sillas en un patio de adoquines',
     'g.roof': 'Techo de metal', 'g.roof.alt': 'Techo de metal oscuro con cumbrera y ventilas',
-    'g.slab.alt': 'Losa de concreto fresco alisada con una llana de mango largo',
+    'g.slab': 'Losa de concreto fresco en su cimbra de madera', 'g.slab.alt': 'Losa de concreto fresco alisada con una llana de mango largo',
     'g.pipe': 'Tubo de drenaje en una zanja de barro rojo', 'g.pipe.alt': 'Tubo de drenaje en una zanja de barro rojo junto a un edificio de metal',
   },
 };

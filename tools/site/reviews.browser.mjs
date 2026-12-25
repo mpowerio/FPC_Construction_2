@@ -40,7 +40,9 @@ try {
     const { page, context } = await open(path, width);
     const card = page.locator('.review-ask'); await card.scrollIntoViewIfNeeded();
     assert.equal(await card.count(), 1);
-    assert.equal(await decode(page), GOOGLE_REVIEW_URL, `${path} ${width}: QR content`);
+    // A phone cannot scan its own screen (operator 2026-12-24): no code under 700px, the button stays.
+    if (width < 700) assert.equal(await page.locator('.review-qr').isVisible(), false, `${path} ${width}: QR hidden on phones`);
+    else assert.equal(await decode(page), GOOGLE_REVIEW_URL, `${path} ${width}: QR content`);
     assert.equal(await page.locator('.review-qr').getAttribute('aria-label'), common[lang]['reviews.qr.alt']);
     for (const b of await page.locator('.review-action').all()) {
       assert.equal(await b.getAttribute('href'), GOOGLE_REVIEW_URL);

@@ -17,6 +17,9 @@ test('no page carries a numbered "NN / words" label or a service number marker',
     assert.doesNotMatch(html, /class="lane__no"/, f);
   }
 });
+test('no tag chips under job photos and no sign over the testimonial', () => {
+  for (const f of pages) assert.doesNotMatch(read(f), /<figcaption><span class="tag">|class="sign">(?:Customer testimonial|Testimonio)/, f);
+});
 test('the home picture is one finished job, with no second picture laid over it', () => {
   for (const [f, caption] of [['index.html', 'Timber pavilion on pavers'], ['es/index.html', 'Pabellón de madera sobre adoquines']]) {
     const hero = read(f).match(/<figure class="hero__photo bezel">[\s\S]*?<\/figure>/)[0];

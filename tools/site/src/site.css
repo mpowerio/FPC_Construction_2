@@ -1144,3 +1144,32 @@ elevenlabs-convai.jj-adapted.jj-suppressed { opacity: 0; transform: translateY(8
   .hero { padding-top: var(--s-8); }
   .story__side, .hero__text { gap: var(--s-12); }
 }
+
+/* ---------- 22. Review fixes (2026-12-24) ---------- */
+.facts dd a { margin-block: -11px; }
+/* The headwall is shown whole: keep the top of the picture. */
+.trade--public .frame img { object-position: 50% 0; }
+@media (max-width: 899px) {
+  .trade--public .frame { aspect-ratio: 2 / 1; }
+  /* Room under the town list for the little excavator, so it never covers the words. */
+  .area:not(.hol-work) { padding-bottom: calc(var(--section) + 44px); }
+}
+/* A phone cannot scan its own screen; the review button stays. */
+@media (max-width: 699px) { .review-ask__qr { display: none; } }
+@media (min-width: 900px) {
+  .index__group + .index__group { margin-top: 0; }
+  /* The home picture starts level with the headline (the town line sits above both). */
+  .hero__photo { margin-top: 53px; }
+  /* Tree work: the photo column is as tall as the words and clips beside it. */
+  .story { align-items: stretch; }
+  .story__photo { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  .story__photo .frame { position: relative; aspect-ratio: auto; min-height: 0; }
+  .story__photo img { position: absolute; inset: 0; }
+  .story__side { align-content: start; }
+}
+/* Wide screens: the home picture fills its column down to the end of the words. Narrower, it stays 4:3 so the whole pavilion shows. */
+@media (min-width: 1360px) {
+  .hero__grid { align-items: stretch; }
+  .hero__photo .frame { position: relative; aspect-ratio: auto; min-height: 0; }
+  .hero__photo .frame img { position: absolute; inset: 0; object-position: 50% 50%; }
+}

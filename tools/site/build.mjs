@@ -65,7 +65,7 @@ const partial = (name) => {
 
 // ---------- Images ----------
 const PIC = {
-  hero: { id: 'job-pavilion', alt: 'hero.alt', sizes: '(min-width: 900px) 52vw, calc(100vw - 40px)', eager: true },
+  hero: { id: 'job-pavilion', alt: 'hero.alt', sizes: '(min-width: 1360px) 1000px, (min-width: 900px) 54vw, calc(100vw - 40px)', eager: true },
   deck: { id: 'job-deck', alt: 'g.deck.alt', sizes: '(min-width: 900px) 31vw, calc(100vw - 40px)' },
   pavilion: { id: 'job-pavilion-side', alt: 'g.pav.alt', sizes: '(min-width: 900px) 31vw, calc(50vw - 28px)' },
   roof: { id: 'job-roof', alt: 'g.roof.alt', sizes: '(min-width: 900px) 31vw, calc(50vw - 28px)' },
@@ -74,7 +74,8 @@ const PIC = {
   // defer: these sit inside Chrome's native lazy-load distance on phones, so `loading=lazy`
   // still fetched ~210 KB during the hero load. core.js loads them 600px before they scroll in.
   septic: { id: 'gallery-12', alt: 'core.s.alt', sizes: '(min-width: 1280px) 672px, (min-width: 900px) 52vw, calc(100vw - 40px)', defer: true },
-  concrete: { id: 'job-slab', alt: 'g.slab.alt', sizes: '(min-width: 900px) 31vw, calc(100vw - 40px)', defer: true },
+  concrete: { id: 'project-1', alt: 'w3.alt', sizes: '(min-width: 900px) 31vw, calc(100vw - 40px)', defer: true },
+  slabcard: { id: 'job-slab', alt: 'g.slab.alt', sizes: '(min-width: 900px) 31vw, calc(50vw - 28px)' },
   drainage: { id: 'gallery-9', alt: 'g.pipe.alt', sizes: '(min-width: 900px) 31vw, calc(100vw - 40px)' },
   w1: { id: 'gallery-3', alt: 'w1.alt', sizes: '(min-width: 1280px) 784px, (min-width: 900px) 62vw, 82vw' },
   w2: { id: 'gallery-8', alt: 'w2.alt', sizes: '(min-width: 1280px) 384px, (min-width: 900px) 31vw, 82vw' },
@@ -86,7 +87,7 @@ const PIC = {
   estimate: { id: 'gallery-14', alt: 'e.photo.alt', sizes: '(min-width: 1280px) 440px, 34vw' },
 };
 const widthsFor = (id) => {
-  const w = [480, 800, 1200, 1600].filter((x) => existsSync(join(root, 'assets', 'img', `${id}-${x}.webp`)) && existsSync(join(root, 'assets', 'img', `${id}-${x}.avif`)));
+  const w = [480, 800, 1200, 1600, 2000].filter((x) => existsSync(join(root, 'assets', 'img', `${id}-${x}.webp`)) && existsSync(join(root, 'assets', 'img', `${id}-${x}.avif`)));
   if (!w.length) throw new Error(`no images for ${id}; run node tools/site/images.mjs`);
   return w;
 };
@@ -213,12 +214,12 @@ const cssHash = createHash('sha256').update(siteCss).digest('hex').slice(0, 10);
 const estimateCss = src('estimate.css');
 // Three equal job photos under each service page, picked to fit the service.
 const SHOTS = {
-  septic: [['w2', 'tag.septic', 'w2'], ['w4', 'tag.septic', 'w4'], ['w5', 'tag.site', 'w5']],
-  concrete: [['w6', 'tag.concrete', 'w6'], ['w3', 'tag.concrete', 'w3'], ['headwall', 'tag.concrete', 'core.d.cap']],
-  drainage: [['drainage', 'tag.site', 'g.pipe'], ['w4', 'tag.septic', 'w4'], ['w5', 'tag.site', 'w5']],
+  septic: [['w2', 'w2'], ['w4', 'w4'], ['w5', 'w5']],
+  concrete: [['w6', 'w6'], ['w3', 'w3'], ['headwall', 'core.d.cap']],
+  drainage: [['drainage', 'g.pipe'], ['w4', 'w4'], ['w5', 'w5']],
 };
-const shots = (service, t) => (SHOTS[service.id] || SHOTS.septic).map(([img, tag, cap]) =>
-  `<figure class="shot" data-reveal><div class="frame">${picture(PIC[img], t)}</div><figcaption><span class="tag">${t(tag)}</span><span>${t(cap)}</span></figcaption></figure>`).join('\n        ');
+const shots = (service, t) => (SHOTS[service.id] || SHOTS.septic).map(([img, cap]) =>
+  `<figure class="shot" data-reveal><div class="frame">${picture(PIC[img], t)}</div><figcaption><span>${t(cap)}</span></figcaption></figure>`).join('\n        ');
 
 // The headline's last phrase carries the gold accent line.
 const headingHtml = (h) => { const parts = h.split(/(?<=\.)\s+/); return parts.slice(0, -1).join('<br>') + '<br><span class="display__accent">' + parts[parts.length - 1] + '</span>'; };
