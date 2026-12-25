@@ -369,4 +369,27 @@
 
   var y = document.querySelector('[data-year]');
   if (y) y.textContent = String(new Date().getFullYear());
+  // ---------- The excavator: one drive and dig each time its strip is visited ----------
+  // Without this script, or with reduced motion, it simply stands parked (CSS).
+  var yard = document.querySelector('.dig');
+  if (yard && !reduce && 'IntersectionObserver' in window) {
+    var floor = document.createElement('i');
+    floor.setAttribute('aria-hidden', 'true');
+    floor.style.cssText = 'position:absolute;left:0;right:0;bottom:24px;height:1px;pointer-events:none';
+    yard.appendChild(floor);
+    yard.classList.add('is-armed');
+    var near = false, settled = false;
+    var go = function () { if (near && settled) yard.classList.add('is-digging'); };
+    // Not before the page has loaded and the headline has finished arriving: it must not compete with them.
+    var settle = function () { setTimeout(function () { settled = true; go(); }, 1400); };
+    if (document.readyState === 'complete') settle(); else window.addEventListener('load', settle);
+    // Start when the strip, where it drives, is on screen (and clear of the phone's call bar).
+    new IntersectionObserver(function (entries) {
+      near = entries[0].isIntersecting; go();
+    }, { rootMargin: '0px 0px -72px 0px' }).observe(floor);
+    // Ready for the next visit only once the whole strip has left the screen.
+    new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) yard.classList.remove('is-digging');
+    }).observe(yard);
+  }
 })();

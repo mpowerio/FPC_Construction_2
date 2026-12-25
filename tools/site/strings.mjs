@@ -3,7 +3,9 @@
 // Values may contain inline HTML (they are our own copy, never user input).
 // Spanish copy is pending review by Filemon/Danna before launch.
 
-export const SLOGAN = 'No job too small, no dream too big — FPC Construction for all your needs.';
+// Operator 2026-12-24: the slogan is the home headline.
+export const SLOGAN = 'No job too small. No dream too big.';
+export const SLOGAN_ES = 'Ningún trabajo es demasiado chico. Ningún sueño es demasiado grande.';
 export const PHONE = '(803) 884-9305';
 export const TEL = 'tel:+18038849305';
 
@@ -124,11 +126,6 @@ export const home = {
     'w4.alt': 'Chamber pipe laid in a fresh drain field trench',
     'w5.alt': 'Excavator clearing a wooded lot on a misty morning',
     'w6.alt': 'Crew member finishing fresh concrete next to an excavator bucket',
-    'steps.h': 'How an estimate works',
-    'steps.1h': 'Call or send the form', 'steps.1p': 'JJ answers any time, day or night.',
-    'steps.2h': 'Filemon comes out', 'steps.2p': 'He looks at the site in person. The estimate is free.',
-    'steps.3h': 'You get a written estimate', 'steps.3p': 'You see the price before any work starts.',
-    'steps.4h': 'We do the work', 'steps.4p': 'Filemon runs the job.',
     'area.h': 'Where we work',
     'area.p': 'About 50 miles around North Augusta, on both sides of the Savannah River.',
     'area.sc': 'South Carolina', 'area.ga': 'Georgia', 'area.home': '(home base)', 'area.river': 'Savannah River',
@@ -193,11 +190,6 @@ export const home = {
     'w4.alt': 'Tubo de cámaras colocado en una zanja nueva de campo de drenaje',
     'w5.alt': 'Excavadora limpiando un terreno con árboles en una mañana con neblina',
     'w6.alt': 'Trabajador dando el acabado al concreto fresco junto al cucharón de una excavadora',
-    'steps.h': 'Cómo funciona el estimado',
-    'steps.1h': 'Llame o mande el formulario', 'steps.1p': 'JJ contesta a cualquier hora, de día o de noche.',
-    'steps.2h': 'Filemon va a verlo', 'steps.2p': 'Revisa el lugar en persona. El estimado es gratis.',
-    'steps.3h': 'Recibe un estimado por escrito', 'steps.3p': 'Usted ve el precio antes de empezar cualquier trabajo.',
-    'steps.4h': 'Hacemos el trabajo', 'steps.4p': 'Filemon dirige el trabajo.',
     'area.h': 'Dónde trabajamos',
     'area.p': 'Unas 50 millas alrededor de North Augusta, de los dos lados del río Savannah.',
     'area.sc': 'Carolina del Sur', 'area.ga': 'Georgia', 'area.home': '(nuestra base)', 'area.river': 'Río Savannah',
@@ -318,8 +310,9 @@ export const FORM_RUNTIME_KEYS = ['err.first', 'err.last', 'err.phone.req', 'err
 // November redesign copy. The locked slogan remains verbatim in the home template.
 Object.assign(home.en, {
   'hero.eyebrow': 'North Augusta · Augusta · Aiken',
-  'hero.heading': 'Septic. Concrete. Commercial &amp; public works.',
-  'hero.intro': 'For your home, your land and what comes next. Filemon and the FPC crew handle the ground work, the concrete and the finishing touches across the CSRA.',
+  'hero.heading': SLOGAN,
+  'hero.line': 'Concrete, septic, drainage and commercial &amp; public works in North Augusta, Aiken and Augusta.',
+  'hero.intro': 'For your home, your land and what comes next. Filemon and the FPC crew handle it from the ground work to the finishing touches.',
   'hero.seework': 'See the work', 'hero.badge': 'On the job',
   'start.h': 'What are you working on?', 'start.free': 'Free estimate',
   'start.label': 'Choose your project', 'start.septic': 'Septic systems', 'start.drainage': 'Drainage & site work', 'start.other': 'Something else',
@@ -332,8 +325,9 @@ Object.assign(home.en, {
 });
 Object.assign(home.es, {
   'hero.eyebrow': 'North Augusta · Augusta · Aiken',
-  'hero.heading': 'Sépticos. Concreto. Obras comerciales y públicas.',
-  'hero.intro': 'Para su casa, su terreno y su próximo proyecto. Filemon y el equipo de FPC hacen el trabajo de terreno, el concreto y los acabados en toda la zona del CSRA.',
+  'hero.heading': SLOGAN_ES,
+  'hero.line': 'Trabajos de concreto, sistemas sépticos, drenaje y obras comerciales y públicas en North Augusta, Aiken y Augusta.',
+  'hero.intro': 'Para su casa, su terreno y su próximo proyecto. Filemon y el equipo de FPC se encargan desde el trabajo de terreno hasta los acabados.',
   'hero.seework': 'Ver los trabajos', 'hero.badge': 'En la obra',
   'start.h': '¿Qué proyecto tiene?', 'start.free': 'Estimado gratis',
   'start.label': 'Elija su proyecto', 'start.septic': 'Sistemas sépticos', 'start.drainage': 'Drenaje y terreno', 'start.other': 'Otro trabajo',
@@ -474,6 +468,34 @@ Object.assign(home.en, V3_HOME.en); Object.assign(home.es, V3_HOME.es);
 for (const k of ['core.s.h', 'core.c.h', 'core.public.h', 'start.drainage']) { estimate.en[k] ??= home.en[k]; estimate.es[k] ??= home.es[k]; }
 export const PENDING_ES_KEYS = [...Object.keys(V3_COMMON.es), ...Object.keys(V3_HOME.es).filter(k => !['facts.1v'].includes(k))];
 
+// Finished-job photos from FPC's own posts (2026-12-24). Captions say only what the picture shows.
+const JOB_PHOTOS = {
+  en: {
+    'hero.alt': 'Finished timber pavilion with a metal roof on a paver patio beside a brick house',
+    'hero.cap': 'Timber pavilion on pavers',
+    'core.d.alt': 'Finished concrete headwall with a drain outlet on a straw-covered slope',
+    'core.d.cap': 'Concrete headwall and drain outlet',
+    'g.deck': 'Wood deck with railing', 'g.deck.alt': 'New wood deck with railing and stairs, three people standing on it',
+    'g.pav': 'Pavilion frame and patio', 'g.pav.alt': 'Timber pavilion with a gable frame over chairs on a paver patio',
+    'g.roof': 'Metal roof', 'g.roof.alt': 'Dark metal roof with a ridge cap and roof vents',
+    'g.slab': 'Fresh concrete slab in its wood forms', 'g.slab.alt': 'Fresh concrete slab being smoothed with a long-handled float',
+    'g.pipe': 'Drain pipe in a red clay trench', 'g.pipe.alt': 'Drain pipe in a red clay trench beside a metal building',
+  },
+  es: {
+    'hero.alt': 'Pabellón de madera terminado con techo de metal sobre un patio de adoquines, junto a una casa de ladrillo',
+    'hero.cap': 'Pabellón de madera sobre adoquines',
+    'core.d.alt': 'Muro de concreto terminado con salida de drenaje en una ladera cubierta de paja',
+    'core.d.cap': 'Muro de concreto y salida de drenaje',
+    'g.deck': 'Deck de madera con barandal', 'g.deck.alt': 'Deck de madera nuevo con barandal y escaleras, con tres personas de pie',
+    'g.pav': 'Pabellón y patio', 'g.pav.alt': 'Pabellón de madera con techo a dos aguas sobre sillas en un patio de adoquines',
+    'g.roof': 'Techo de metal', 'g.roof.alt': 'Techo de metal oscuro con cumbrera y ventilas',
+    'g.slab': 'Losa de concreto fresco en su cimbra de madera', 'g.slab.alt': 'Losa de concreto fresco alisada con una llana de mango largo',
+    'g.pipe': 'Tubo de drenaje en una zanja de barro rojo', 'g.pipe.alt': 'Tubo de drenaje en una zanja de barro rojo junto a un edificio de metal',
+  },
+};
+Object.assign(home.en, JOB_PHOTOS.en); Object.assign(home.es, JOB_PHOTOS.es);
+PENDING_ES_KEYS.push(...Object.keys(JOB_PHOTOS.es), 'hero.heading', 'hero.line', 'hero.intro');
+
 // Holiday page + home strip (operator 2026-11-21). No offer, no prices, no sales tax, no customer
 // names. The season copy swaps by date in the browser (tools/site/holiday.mjs).
 // Operator 2026-11-22: FPC's tradition is Latin Catholic. Winter copy uses Nochebuena and Feliz
@@ -482,14 +504,14 @@ export const PENDING_ES_KEYS = [...Object.keys(V3_COMMON.es), ...Object.keys(V3_
 // PENDING-ES: the Spanish below is a draft that needs a native-speaker read (HOLIDAY_PENDING_ES_KEYS).
 const HOLIDAY_STRIP = {
   en: {
-    'strip.thanks': 'Happy Thanksgiving from the Pineda family and the FPC crew.',
-    'strip.winter': 'Merry Christmas and a happy New Year from the Pineda family and the FPC crew.',
-    'strip.link': 'Read our thank-you',
+    'sticker.xmas.h': 'Merry Christmas', 'sticker.xmas.p': 'from the Pineda family and the FPC crew',
+    'sticker.ny.h': 'Happy New Year 2027', 'sticker.ny.p': 'Let’s build something big.',
+    'sticker.link': 'Read our thank-you',
   },
   es: {
-    'strip.thanks': 'Feliz Día de Acción de Gracias de parte de la familia Pineda y el equipo de FPC.',
-    'strip.winter': 'Feliz Navidad y próspero Año Nuevo de parte de la familia Pineda y el equipo de FPC.',
-    'strip.link': 'Lea nuestro mensaje',
+    'sticker.xmas.h': 'Feliz Navidad', 'sticker.xmas.p': 'de la familia Pineda y el equipo de FPC',
+    'sticker.ny.h': 'Feliz Año Nuevo 2027', 'sticker.ny.p': 'Construyamos algo grande.',
+    'sticker.link': 'Lea nuestro mensaje',
   },
 };
 Object.assign(home.en, HOLIDAY_STRIP.en); Object.assign(home.es, HOLIDAY_STRIP.es);

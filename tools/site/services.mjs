@@ -34,7 +34,7 @@ export const services = [
     },
   },
   {
-    id: 'drainage', type: 'drainage-and-site-work', photo: 'drainage',
+    id: 'drainage', type: 'drainage-and-site-work', photo: 'headwall',
     url: { en: '/services/drainage-site-work/', es: '/es/servicios/drenaje-terreno/' },
     en: {
       'meta.title': 'Drainage, grading & site work in the CSRA | FPC Construction',
@@ -66,7 +66,7 @@ export const services = [
     },
   },
   {
-    id: 'concrete', type: 'concrete', photo: 'w3',
+    id: 'concrete', type: 'concrete', photo: 'slab',
     url: { en: '/services/concrete/', es: '/es/servicios/concreto/' },
     en: {
       'meta.title': 'Concrete driveways, patios & slabs in the CSRA | FPC Construction',

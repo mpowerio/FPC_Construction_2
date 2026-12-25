@@ -30,7 +30,7 @@
 </script>
 
 <link rel="preload" href="/assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site/site.css?v=1c60f0e27c">
+<link rel="stylesheet" href="/assets/site/site.css?v=e97daf545c">
 <link rel="icon" href="/assets/brand/favicon.ico" sizes="48x48">
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
@@ -120,10 +120,10 @@
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">FPC Construction</a><span aria-hidden="true">/</span><span aria-current="page">Holidays</span></nav>
       <div class="svc-hero__grid">
         <div class="svc-hero__text">
-          <p class="hol-sign"><span class="sign sign--gold" data-season="default">Happy holidays</span><span class="sign sign--gold" data-season="thanks" hidden>Happy Thanksgiving</span><span class="sign sign--gold" data-season="winter" hidden>Merry Christmas and happy New Year</span></p>
+          <p class="hol-sign"><span class="sign sign--gold" data-season="default">Happy holidays</span><span class="sign sign--gold" data-season="thanks" hidden>Happy Thanksgiving</span><span class="sign sign--gold" data-season="christmas newyear" hidden>Merry Christmas and happy New Year</span></p>
           <h1 id="h1" class="display">Thank you from the Pineda family and the FPC crew.</h1>
           <p class="lead">This year you trusted us with your septic systems, concrete, drainage and land. You called us, you sent your neighbors our way, and you let us work on your property. We don’t take that lightly.</p>
-          <p class="lead"><span data-season="default">From our family and our crew to yours, we wish you a good holiday season.</span><span data-season="thanks" hidden>From our family and our crew to yours, we hope your table is full and your Thanksgiving week is easy.</span><span data-season="winter" hidden>From our family and our crew to yours, a blessed Nochebuena, a merry Christmas and a good start to the new year.</span></p>
+          <p class="lead"><span data-season="default">From our family and our crew to yours, we wish you a good holiday season.</span><span data-season="thanks" hidden>From our family and our crew to yours, we hope your table is full and your Thanksgiving week is easy.</span><span data-season="christmas newyear" hidden>From our family and our crew to yours, a blessed Nochebuena, a merry Christmas and a good start to the new year.</span></p>
           <p class="hol-sig">Filemon Pineda, his family and the FPC crew</p>
           <div class="hero__actions" data-bar-sentinel>
             <a class="hero__call num" href="tel:+18038849305"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>Call (803) 884-9305</a>
@@ -141,7 +141,7 @@
         </aside>
       </div>
     </div>
-    <script>(function(){try{var S=[{"id":"thanks","from":"2026-11-23","to":"2026-11-29"},{"id":"winter","from":"2026-11-30","to":"2027-01-06"}];var seasonFor=function seasonFor(ymd, seasons) {
+    <script>(function(){try{var S=[{"id":"thanks","from":"2026-11-23","to":"2026-11-29"},{"id":"christmas","from":"2026-11-30","to":"2026-12-26"},{"id":"newyear","from":"2026-12-31","to":"2027-01-01"}];var seasonFor=function seasonFor(ymd, seasons) {
   for (var i = 0; i < seasons.length; i++) {
     if (ymd >= seasons[i].from && ymd <= seasons[i].to) return seasons[i].id;
   }
@@ -150,10 +150,10 @@
   var p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(when);
   var get = function (t) { for (var i = 0; i < p.length; i++) if (p[i].type === t) return p[i].value; return ''; };
   return get('year') + '-' + get('month') + '-' + get('day');
-};var q=(location.search.match(/[?&]season=(thanks|winter|none)\b/)||[])[1];var s=q?(q==="none"?null:q):seasonFor(augustaDate(new Date()),S);if(!s)return;var root=document.querySelector("[data-season-scope]");if(!root)return;root.hidden=false;root.setAttribute("data-season-now",s);root.querySelectorAll("[data-season]").forEach(function(el){el.hidden=el.getAttribute("data-season")!==s;});}catch(e){}})();</script>
+};var q=(location.search.match(/[?&]season=(thanks|christmas|newyear|none)(?:&|$)/)||[])[1];var s=q?(q==="none"?null:q):seasonFor(augustaDate(new Date()),S);if(!s)return;var root=document.querySelector("[data-season-scope]");if(!root)return;var els=root.querySelectorAll("[data-season]"),on=function(el){return(" "+el.getAttribute("data-season")+" ").indexOf(" "+s+" ")>=0;};if(!Array.prototype.some.call(els,on))return;root.hidden=false;root.setAttribute("data-season-now",s);els.forEach(function(el){el.hidden=!on(el);});}catch(e){}})();</script>
   </section>
 
-  <section class="section section--band joint area hol-work" aria-labelledby="work-h">
+  <section class="section section--band joint area hol-work dig" aria-labelledby="work-h">
     <div class="wrap">
       <div class="section-head"><h2 id="work-h" class="h2">The work we do</h2></div>
       <div class="hol-rows"><a class="row" href="/services/septic-systems/"><span class="row__name">Septic systems</span><span class="row__desc">Start with what is happening underground.</span><span class="textlink__nub" aria-hidden="true"><svg><use href="#i-chev"/></svg></span></a><a class="row" href="/services/drainage-site-work/"><span class="row__name">Drainage & site work</span><span class="row__desc">Give the water a way out.</span><span class="textlink__nub" aria-hidden="true"><svg><use href="#i-chev"/></svg></span></a><a class="row" href="/services/concrete/"><span class="row__name">Concrete</span><span class="row__desc">A solid place to start.</span><span class="textlink__nub" aria-hidden="true"><svg><use href="#i-chev"/></svg></span></a></div>

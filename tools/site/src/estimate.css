@@ -154,3 +154,21 @@ fieldset:disabled .chip span:active { transform: none; }
 }
 /* Legal links remain readable and independently tappable on touch screens. */
 .notice a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+
+/* Tighter page (operator 2026-12-24). Space only; fields and tap targets keep their size. */
+.est { padding-block: var(--s-16) var(--s-24); }
+.est__grid { gap: var(--s-16); }
+.callbox { margin-top: var(--s-12); }
+.next { margin-top: var(--s-16); }
+.next ol { margin-top: var(--s-12); gap: var(--s-8); }
+.formplate__core { padding: var(--s-16); }
+fieldset + fieldset { margin-top: var(--s-8); padding-top: var(--s-12); }
+legend { margin-bottom: var(--s-8); }
+.err { min-height: 0; }
+.notice, .submit { margin-top: var(--s-12); }
+@media (min-width: 900px) {
+  .est { padding-block: var(--s-24) var(--s-32); }
+  .est__grid { gap: var(--s-32); }
+  .formplate__core { padding: var(--s-24); }
+  .est__photo { margin-top: var(--s-16); }
+}

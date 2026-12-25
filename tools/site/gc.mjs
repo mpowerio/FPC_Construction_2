@@ -190,7 +190,7 @@ export function renderGcPage(which, lang, h, { gc = GC, preview = false } = {}) 
   </div></div></section>
   <section class="section" aria-labelledby="gc-d-h"><div class="wrap">
     <div class="section-head section-head--split">${label('01', s('gc.d.label'))}<h2 id="gc-d-h" class="h2">${s('gc.d.h')}</h2></div>
-    <div class="lanes">${methods.map(([, k], i) => `<article class="lane" data-reveal><span class="lane__no" aria-hidden="true">0${i + 1}</span><div class="lane__body"><h3 class="lane__name">${s(`gc.d.${k}.h`)}</h3><p class="lane__desc">${s(`gc.d.${k}.p`)}</p></div></article>`).join('')}</div>
+    <div class="lanes">${methods.map(([, k], i) => `<article class="lane" data-reveal><div class="lane__body"><h3 class="lane__name">${s(`gc.d.${k}.h`)}</h3><p class="lane__desc">${s(`gc.d.${k}.p`)}</p></div></article>`).join('')}</div>
   </div></section>
   <section class="section section--band joint" aria-labelledby="gc-s-h"><div class="wrap index__grid">
     <div class="index__aside">${label('02', s('gc.s.label'))}<h2 id="gc-s-h" class="h2">${s('gc.s.h')}</h2></div>

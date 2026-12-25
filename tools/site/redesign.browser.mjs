@@ -61,7 +61,7 @@ try {
         assert.equal(await page.locator('.tree-testimonial blockquote').innerText(), TREE_WORK.testimonial.text);
         assert.equal(await page.locator('.tree-testimonial strong').innerText(), 'Michael Parker');
         assert.equal(await page.locator('.tree-testimonial time').getAttribute('datetime'), '2026-11-10');
-        assert.equal(await page.locator('.tree-testimonial__rating').innerText(), '5/5');
+        assert.doesNotMatch(await page.locator('.tree-testimonial').innerText(), /\d\s*\/\s*5/, 'no score on the testimonial (operator 2026-12-24)');
         assert.ok(!(await page.locator('.tree-testimonial').innerText()).includes('Google'));
         assert.equal(await page.locator('.tree-testimonial__author span').innerText(), 'North Augusta, Foxchase subdivision', 'Only operator-approved town/subdivision wording');
         assert.equal(await page.locator('.tree-testimonial__author span').getAttribute('lang'), 'en');
@@ -74,7 +74,7 @@ try {
         });
         assert.ok(hierarchy.treeBelow, 'Tree work follows all three main service paths');
         assert.ok(hierarchy.cards.every(card => Math.abs(card.width-hierarchy.cards[0].width)<1), 'Three equal service paths');
-        assert.equal((await page.locator('h1').innerText()).replace(/\s+/g, ' '), path === '/es/' ? 'Sépticos. Concreto. Obras comerciales y públicas.' : 'Septic. Concrete. Commercial & public works.');
+        assert.equal((await page.locator('h1').innerText()).replace(/\s+/g, ' '), path === '/es/' ? 'Ningún trabajo es demasiado chico. Ningún sueño es demasiado grande.' : 'No job too small. No dream too big.');
         assert.equal(await page.locator('[data-release-pending]').count(), 0, 'No held public copy remains');
         // v3 (Chair ruling A): the third lane carries a real FPC site-work photo with a factual caption, never a public-project claim.
         assert.equal(await page.locator('.trade--public .lane__cap').innerText(), home[path === '/es/' ? 'es' : 'en']['core.d.cap']);
@@ -101,7 +101,7 @@ try {
       assert.deepEqual(layout.shortTargets, [], `${path} small tap targets at ${width}`);
       if (layout.form) assert.ok(layout.form.y < 1000, `Real form below first viewport: ${path} ${width}`);
       // The holiday strip shows by date and pushes the page down; measure without it so the result is the same all year.
-      const strip = await page.locator('.season-strip').evaluateAll(e => e.reduce((h, x) => h + x.getBoundingClientRect().height, 0));
+      const strip = await page.locator('.decal').evaluateAll(e => e.reduce((h, x) => h + x.getBoundingClientRect().height, 0));
       if (layout.starter) assert.ok(layout.starter.y + layout.starter.height - strip < 1000, `Estimate starter below first viewport: ${path} ${width}`);
       assert.ok((await page.locator('a[href*="tiktok.com"]').evaluateAll(a => a.map(x => x.getAttribute('href')))).every(h => h === tiktokProfile()), 'Only the confirmed TikTok');
       assert.equal(await page.locator('a[href*="wa.me"]').count(), 0, 'Unconfirmed WhatsApp must be absent');
@@ -128,7 +128,7 @@ try {
         await page.screenshot({ path: join(out, `${slug(path)}-${width}-full.png`), fullPage: true });
       }
       if (path === '/' || path === '/es/') {
-        assert.ok((await page.locator('.hero__slogan').innerText()).includes('No job too small, no dream too big — FPC Construction for all your needs.'));
+        assert.equal(await page.locator('.hero__slogan, .hero__text > .label').count(), 0, 'the slogan is the headline, said once, with no town bubble above it');
         assert.equal(await page.locator('.estimate-start').getAttribute('method'), 'get');
         assert.equal(await page.locator('#start-type').inputValue(), '');
         await page.locator('.estimate-start button').click();

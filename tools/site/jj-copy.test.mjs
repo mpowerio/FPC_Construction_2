@@ -16,7 +16,8 @@ for (const file of built) test(`${file}: the step copy names JJ, never the old F
   const html = readFileSync(join(root, file), 'utf8');
   for (const re of banned) assert.doesNotMatch(html, re, `${file} contains ${re}`);
 });
-test('home pages carry the JJ step line in both languages', () => {
-  assert.match(readFileSync(join(root, 'index.html'), 'utf8'), /JJ answers any time, day or night\./);
-  assert.match(readFileSync(join(root, 'es/index.html'), 'utf8'), /JJ contesta a cualquier hora, de día o de noche\./);
+// The "How an estimate works" steps were removed (operator 2026-12-24); the line under the estimate box names JJ.
+test('home pages say JJ answers the phone, in both languages', () => {
+  assert.match(readFileSync(join(root, 'index.html'), 'utf8'), /JJ, our AI assistant,<\/b> answers the phone 24\/7/);
+  assert.match(readFileSync(join(root, 'es/index.html'), 'utf8'), /JJ, nuestro asistente virtual con inteligencia artificial,<\/b> contesta el teléfono las 24 horas/);
 });
