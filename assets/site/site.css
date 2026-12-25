@@ -593,6 +593,16 @@ html[lang="es"] .lang__thumb { transform: translateX(100%); }
 .svc-section .h2 { font-size: clamp(var(--t-30), 2.8vw, var(--t-36)); }
 .svc-section > p:not(.label) { font-size: var(--t-18); }
 .svc-section figure { margin-top: var(--s-16); }
+.svc-list { display: grid; gap: var(--s-12); padding-left: 1.25em; font-size: var(--t-18); list-style: disc; }
+ol.svc-list { list-style: decimal; }
+.svc-list li::marker { font-weight: 800; }
+.svc-sub { font-size: var(--t-18); font-weight: 800; margin-top: var(--s-8); }
+.svc-section .textlink { justify-self: start; min-height: 44px; }
+/* A long label wraps on phones: underline each line, not the whole box. */
+.svc-section .textlink__label { background: none; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .3em; }
+.svc-jobs picture, .svc-jobs img { display: block; width: 100%; }
+.svc-section.svc-jobs figure .frame { aspect-ratio: 4 / 3; }
+.svc-hold { margin-block: var(--s-16); padding: var(--s-16); background: #FFE08A; color: #1A1A1A; border: 3px solid #1A1A1A; }
 .svc-section figure .frame { aspect-ratio: 16 / 9; border-radius: var(--r-12); box-shadow: 0 0 0 5px rgba(255, 255, 255, .26), 0 0 0 6px rgba(38, 38, 38, .42); }
 .svc-section figcaption { margin-top: var(--s-16); font-size: var(--t-14); color: var(--ink-2); }
 .checks { display: grid; gap: 0; margin-top: var(--s-8); }
