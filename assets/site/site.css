@@ -528,7 +528,8 @@ html[lang="es"] .lang__thumb { transform: translateX(100%); }
   .river span { position: absolute; left: 26px; top: 0; writing-mode: vertical-rl; white-space: nowrap; }
 }
 
-/* A compact excavator on the joint under "Where we work" (approved on #34). Two layers, so the arm can move. */
+/* The excavator on the joint under "Where we work" (approved on #34). Two layers, so the arm can move.
+   Parked by default: no JavaScript or reduced motion leaves it standing, visible. Size and drive: section 22. */
 .area { position: relative; --fpc-dig: 88px; --fpc-run: calc(min(100vw, var(--wrap)) - 2 * var(--gutter) - var(--fpc-dig)); }
 .area::before, .area::after { content: ""; position: absolute; bottom: 0; right: max(var(--gutter), calc((100% - var(--wrap)) / 2 + var(--gutter))); width: var(--fpc-dig); aspect-ratio: 132 / 78; pointer-events: none; background: center / 100% 100% no-repeat; }
 .area::before { transform-origin: 59.85% 56.41%; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 78'%3E%3Cg fill='%232E2C2A' stroke='%232E2C2A' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='none' stroke-width='8' d='M79 44 49 13'/%3E%3Cpath fill='none' stroke-width='6' d='M49 13 27 45'/%3E%3Cpath fill='none' stroke-width='2.6' d='M66 43 59 25'/%3E%3Cpath stroke-width='2' d='M16 44l15 3.5-3 15.5q-12 1-15-9z'/%3E%3C/g%3E%3C/svg%3E"); }
@@ -759,10 +760,6 @@ html.js.motion-ok [data-reveal].is-in { opacity: 1; transform: none; }
   @supports (animation-timeline: view()) {
     @keyframes fpc-tape { 0% { transform: translateX(-101%); opacity: 1; } 62%, 80% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
     .joint:not(.area)::before { animation: fpc-tape linear both; animation-timeline: view(); animation-range: entry 0% cover 52%; }
-    @keyframes fpc-track { 0% { transform: translateX(calc(-1 * var(--fpc-run))); } 86%, 100% { transform: none; } }
-    @keyframes fpc-boom { 0% { transform: translateX(calc(-1 * var(--fpc-run))) rotate(11deg); } 86% { transform: rotate(11deg); } 100% { transform: none; } }
-    .area::after { animation: fpc-track linear both; animation-timeline: view(); animation-range: entry 0% cover 58%; }
-    .area::before { animation: fpc-boom linear both; animation-timeline: view(); animation-range: entry 0% cover 58%; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -924,7 +921,6 @@ elevenlabs-convai.jj-adapted.jj-suppressed { opacity: 0; transform: translateY(8
 .panel .quals__slots .sign { color: var(--fpc-charcoal); }
 
 /* The tree-work module (tools/site/media.mjs) keeps its own class names; they read as the v3 quote. */
-.tree-testimonial__rating { font-size: var(--t-36); font-weight: 800; font-stretch: 112%; color: var(--panel-accent); line-height: 1; }
 .tree-testimonial blockquote p { font-size: var(--t-21); font-weight: 500; line-height: 1.4; max-width: 34ch; }
 .tree-testimonial__author { display: grid; gap: 2px; font-size: var(--t-14); color: var(--on-panel-2); }
 .tree-testimonial__author strong { font-size: var(--t-16); color: var(--on-panel); }
@@ -1039,7 +1035,6 @@ elevenlabs-convai.jj-adapted.jj-suppressed { opacity: 0; transform: translateY(8
 .bank h3 { margin-bottom: var(--s-8); }
 .bank li { min-height: 30px; padding-block: 2px; }
 .area__note { margin-top: var(--s-16); }
-.area { --fpc-dig: 72px; }
 .faq summary { min-height: 52px; padding-block: var(--s-8); }
 .social-story { min-height: 56px; padding-block: var(--s-8); }
 .footer-cta { gap: var(--s-16); padding-block: var(--s-32); }
@@ -1151,8 +1146,6 @@ elevenlabs-convai.jj-adapted.jj-suppressed { opacity: 0; transform: translateY(8
 .trade--public .frame img { object-position: 50% 0; }
 @media (max-width: 899px) {
   .trade--public .frame { aspect-ratio: 2 / 1; }
-  /* Room under the town list for the little excavator, so it never covers the words. */
-  .area:not(.hol-work) { padding-bottom: calc(var(--section) + 44px); }
 }
 /* A phone cannot scan its own screen; the review button stays. */
 @media (max-width: 699px) { .review-ask__qr { display: none; } }
@@ -1172,4 +1165,26 @@ elevenlabs-convai.jj-adapted.jj-suppressed { opacity: 0; transform: translateY(8
   .hero__grid { align-items: stretch; }
   .hero__photo .frame { position: relative; aspect-ratio: auto; min-height: 0; }
   .hero__photo .frame img { position: absolute; inset: 0; object-position: 50% 50%; }
+}
+
+/* The excavator (operator 2026-12-24: "I miss the moving excavator"). It drives in from the left edge, lowers its arm,
+   digs twice and parks. core.js starts it when the section comes into view. It has its own empty strip. */
+.area { --fpc-dig: 88px; --fpc-dur: 4.8s; --fpc-run: calc(100vw - var(--gutter) - var(--fpc-dig)); padding-bottom: calc(var(--fpc-dig) * 78 / 132 + 12px); }
+@media (min-width: 900px) { .area { --fpc-dig: 132px; --fpc-dur: 7s; --fpc-run: calc(100vw - max(var(--gutter), (100vw - var(--wrap)) / 2 + var(--gutter)) - var(--fpc-dig)); } }
+@media (prefers-reduced-motion: no-preference) {
+  /* Armed: waiting at the left edge. Digging: one pass, then it stays parked. */
+  .area.is-armed::after { transform: translateX(calc(-1 * var(--fpc-run))); }
+  .area.is-armed::before { transform: translateX(calc(-1 * var(--fpc-run))) rotate(11deg); }
+  .area.is-armed.is-digging::after { animation: fpc-drive var(--fpc-dur) both; }
+  .area.is-armed.is-digging::before { animation: fpc-arm var(--fpc-dur) both; }
+  @keyframes fpc-drive { 0% { transform: translateX(calc(-1 * var(--fpc-run))); animation-timing-function: cubic-bezier(.3, .2, .5, 1); } 60%, 100% { transform: translateX(0); } }
+  @keyframes fpc-arm {
+    0% { transform: translateX(calc(-1 * var(--fpc-run))) rotate(11deg); animation-timing-function: cubic-bezier(.3, .2, .5, 1); }
+    60% { transform: translateX(0) rotate(11deg); }
+    68% { transform: translateX(0) rotate(-14deg); }
+    75% { transform: translateX(0) rotate(9deg); }
+    83% { transform: translateX(0) rotate(-14deg); }
+    90% { transform: translateX(0) rotate(9deg); }
+    100% { transform: translateX(0) rotate(0deg); }
+  }
 }

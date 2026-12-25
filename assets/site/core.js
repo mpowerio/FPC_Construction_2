@@ -369,4 +369,22 @@
 
   var y = document.querySelector('[data-year]');
   if (y) y.textContent = String(new Date().getFullYear());
+  // ---------- The excavator under "Where we work": one drive and dig each time the section is visited ----------
+  // Without this script, or with reduced motion, it simply stands parked (CSS).
+  var yard = document.querySelector('.area');
+  if (yard && !reduce && 'IntersectionObserver' in window) {
+    var floor = document.createElement('i');
+    floor.setAttribute('aria-hidden', 'true');
+    floor.style.cssText = 'position:absolute;left:0;right:0;bottom:24px;height:1px;pointer-events:none';
+    yard.appendChild(floor);
+    yard.classList.add('is-armed');
+    // Start when the bottom strip, where it drives, is on screen (and clear of the phone's call bar).
+    new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) yard.classList.add('is-digging');
+    }, { rootMargin: '0px 0px -72px 0px' }).observe(floor);
+    // Ready for the next visit only once the whole section has left the screen.
+    new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) yard.classList.remove('is-digging');
+    }).observe(yard);
+  }
 })();

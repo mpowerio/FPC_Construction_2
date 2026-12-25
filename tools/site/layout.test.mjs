@@ -20,6 +20,13 @@ test('no page carries a numbered "NN / words" label or a service number marker',
 test('no tag chips under job photos and no sign over the testimonial', () => {
   for (const f of pages) assert.doesNotMatch(read(f), /<figcaption><span class="tag">|class="sign">(?:Customer testimonial|Testimonio)/, f);
 });
+test('the testimonial shows no score, and the excavator stays parked without script or motion', () => {
+  for (const f of ['index.html', 'es/index.html']) assert.doesNotMatch(read(f), /tree-testimonial__rating|>\s*5\/5\s*</, f);
+  const css = read('assets/site/site.css');
+  // Every rule that moves it needs the class core.js adds, inside the no-reduced-motion query.
+  assert.doesNotMatch(css.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}\n/g, ''), /\.area[^{]*::(?:before|after)\s*\{[^}]*(?:animation:|translateX)/);
+  assert.match(css, /\.area\.is-armed\.is-digging::after \{ animation: fpc-drive/);
+});
 test('the home picture is one finished job, with no second picture laid over it', () => {
   for (const [f, caption] of [['index.html', 'Timber pavilion on pavers'], ['es/index.html', 'Pabellón de madera sobre adoquines']]) {
     const hero = read(f).match(/<figure class="hero__photo bezel">[\s\S]*?<\/figure>/)[0];

@@ -61,7 +61,7 @@ try {
         assert.equal(await page.locator('.tree-testimonial blockquote').innerText(), TREE_WORK.testimonial.text);
         assert.equal(await page.locator('.tree-testimonial strong').innerText(), 'Michael Parker');
         assert.equal(await page.locator('.tree-testimonial time').getAttribute('datetime'), '2026-11-10');
-        assert.equal(await page.locator('.tree-testimonial__rating').innerText(), '5/5');
+        assert.doesNotMatch(await page.locator('.tree-testimonial').innerText(), /\d\s*\/\s*5/, 'no score on the testimonial (operator 2026-12-24)');
         assert.ok(!(await page.locator('.tree-testimonial').innerText()).includes('Google'));
         assert.equal(await page.locator('.tree-testimonial__author span').innerText(), 'North Augusta, Foxchase subdivision', 'Only operator-approved town/subdivision wording');
         assert.equal(await page.locator('.tree-testimonial__author span').getAttribute('lang'), 'en');
