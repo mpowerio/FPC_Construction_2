@@ -55,6 +55,22 @@ try {
     assert.ok(s.cls < 0.02, `${where}: layout shift ${s.cls}`);
     await context.close();
   }
+  // Keyboard focus must show: the sticker's own trim is an outline, so it needs its own focus ring.
+  const ring = (page) => page.evaluate(() => { const e = [...document.querySelectorAll('.sticker')].find((x) => x.getClientRects().length); const s = getComputedStyle(e);
+    return { focused: document.activeElement === e && e.matches(':focus-visible'), style: s.outlineStyle, width: parseFloat(s.outlineWidth), offset: parseFloat(s.outlineOffset), color: s.outlineColor, shadow: s.boxShadow }; });
+  for (const width of [390, 1440]) for (const path of ['/', '/es/']) for (const season of ['christmas', 'newyear']) {
+    const where = `${path} ${season} at ${width}`;
+    const { context, page } = await open(width, `${path}?season=${season}`, { reducedMotion: 'reduce' });
+    const idle = await ring(page);
+    let on;
+    for (let i = 0; i < 40 && !(on = await ring(page)).focused; i++) await page.keyboard.press('Tab');
+    on = await ring(page);
+    assert.ok(on.focused, `${where}: the decal is not reachable by keyboard`);
+    assert.ok(on.style !== 'none' && on.width >= 3 && on.offset >= 2, `${where}: no visible focus outline ${JSON.stringify(on)}`);
+    assert.notEqual(on.shadow, idle.shadow, `${where}: focus ring same as idle`);
+    assert.ok(on.color !== idle.color || on.offset !== idle.offset, `${where}: focus outline same as idle`);
+    await context.close();
+  }
   { const { context, page } = await open(390, '/?season=newyear'); assert.ok((await look(page)).moving >= 12, 'the burst runs'); await page.waitForTimeout(2800);
     assert.equal(await page.evaluate(() => document.querySelector('.decal').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length), 0, 'it plays once'); await context.close(); }
   { const { context, page } = await open(1440, '/?season=newyear', { reducedMotion: 'reduce' }); assert.equal((await look(page)).moving, 0, 'still with reduced motion'); await context.close(); }
@@ -63,5 +79,5 @@ try {
     assert.equal(await page.locator('.sticker:visible').count(), 0, `${path}: no holiday art without JavaScript`);
     await context.close();
   }
-  console.log('PASS: holiday decals clear of headline, estimate box and phones at 320-1920 in EN and ES; no layout shift; one burst, still with reduced motion; nothing without JavaScript.');
+  console.log('PASS: holiday decals clear of headline, estimate box and phones at 320-1920 in EN and ES; no layout shift; visible keyboard focus; one burst, still with reduced motion; nothing without JavaScript.');
 } finally { await browser.close(); }

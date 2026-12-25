@@ -76,6 +76,13 @@ test('?season= previews a season for review and none clears it', () => {
   assert.equal(runAt('index.html', 'data-season-sticker', '2026-12-25T12:00:00Z', '?season=none').rootHidden, true);
 });
 
+test('a preview value must be exact, and a season with no art leaves the home wrapper hidden', () => {
+  const quiet = '2026-12-28T12:00:00Z';
+  for (const search of ['?season=newyear%3Ctest%3E', '?season=newyear.', '?season=newyear-2']) assert.equal(runAt('index.html', 'data-season-sticker', quiet, search).rootHidden, true, search);
+  assert.deepEqual(runAt('index.html', 'data-season-sticker', quiet, '?season=newyear&x=1').shown, ['newyear']);
+  for (const [iso, search] of [[quiet, '?season=thanks'], ['2026-11-24T12:00:00Z', '']]) assert.deepEqual(runAt('index.html', 'data-season-sticker', iso, search), { rootHidden: true, shown: [] }, iso + search);
+});
+
 test('holiday pages carry no spring copy (operator 2026-12-21)', () => {
   for (const file of ['holidays/index.html', 'es/fiestas/index.html']) assert.doesNotMatch(read(file), /\bspring\b|primavera/i, file);
 });

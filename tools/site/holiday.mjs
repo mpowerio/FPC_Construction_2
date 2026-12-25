@@ -38,11 +38,14 @@ export function seasonScript(scope) {
     'var S=' + JSON.stringify(SEASONS) + ';' +
     'var seasonFor=' + seasonFor.toString() + ';' +
     'var augustaDate=' + augustaDate.toString() + ';' +
-    'var q=(location.search.match(/[?&]season=(thanks|christmas|newyear|none)\\b/)||[])[1];' +
+    'var q=(location.search.match(/[?&]season=(thanks|christmas|newyear|none)(?:&|$)/)||[])[1];' +
     'var s=q?(q==="none"?null:q):seasonFor(augustaDate(new Date()),S);' +
     'if(!s)return;' +
     'var root=document.querySelector(' + JSON.stringify(scope) + ');if(!root)return;' +
+    'var els=root.querySelectorAll("[data-season]"),on=function(el){return(" "+el.getAttribute("data-season")+" ").indexOf(" "+s+" ")>=0;};' +
+    // Nothing to show for this season (home in Thanksgiving week): leave the markup as it shipped.
+    'if(!Array.prototype.some.call(els,on))return;' +
     'root.hidden=false;root.setAttribute("data-season-now",s);' +
-    'root.querySelectorAll("[data-season]").forEach(function(el){el.hidden=(" "+el.getAttribute("data-season")+" ").indexOf(" "+s+" ")<0;});' +
+    'els.forEach(function(el){el.hidden=!on(el);});' +
     '}catch(e){}})();</script>';
 }

@@ -30,7 +30,7 @@
 </script>
 <link rel="preload" as="image" type="image/avif" imagesrcset="/assets/img/job-pavilion-480.avif 480w, /assets/img/job-pavilion-800.avif 800w, /assets/img/job-pavilion-1200.avif 1200w, /assets/img/job-pavilion-1600.avif 1600w, /assets/img/job-pavilion-2000.avif 2000w" imagesizes="(min-width: 1360px) 1000px, (min-width: 900px) 54vw, calc(100vw - 40px)" fetchpriority="high">
 <link rel="preload" href="/assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site/site.css?v=52a89fe1ee">
+<link rel="stylesheet" href="/assets/site/site.css?v=e97daf545c">
 <link rel="icon" href="/assets/brand/favicon.ico" sizes="48x48">
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
@@ -409,7 +409,7 @@
   var p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(when);
   var get = function (t) { for (var i = 0; i < p.length; i++) if (p[i].type === t) return p[i].value; return ''; };
   return get('year') + '-' + get('month') + '-' + get('day');
-};var q=(location.search.match(/[?&]season=(thanks|christmas|newyear|none)\b/)||[])[1];var s=q?(q==="none"?null:q):seasonFor(augustaDate(new Date()),S);if(!s)return;var root=document.querySelector("[data-season-sticker]");if(!root)return;root.hidden=false;root.setAttribute("data-season-now",s);root.querySelectorAll("[data-season]").forEach(function(el){el.hidden=(" "+el.getAttribute("data-season")+" ").indexOf(" "+s+" ")<0;});}catch(e){}})();</script>
+};var q=(location.search.match(/[?&]season=(thanks|christmas|newyear|none)(?:&|$)/)||[])[1];var s=q?(q==="none"?null:q):seasonFor(augustaDate(new Date()),S);if(!s)return;var root=document.querySelector("[data-season-sticker]");if(!root)return;var els=root.querySelectorAll("[data-season]"),on=function(el){return(" "+el.getAttribute("data-season")+" ").indexOf(" "+s+" ")>=0;};if(!Array.prototype.some.call(els,on))return;root.hidden=false;root.setAttribute("data-season-now",s);els.forEach(function(el){el.hidden=!on(el);});}catch(e){}})();</script>
         <div class="hero__text" data-bar-sentinel>
           <h1 id="h1" class="display">No job too small.<br><span class="display__accent">No dream too big.</span></h1>
           <p class="hero__line">Concrete, septic, drainage and commercial &amp; public works in North Augusta, Aiken and Augusta.</p>

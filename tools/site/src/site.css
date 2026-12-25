@@ -1244,3 +1244,5 @@ elevenlabs-convai.jj-adapted.jj-suppressed { opacity: 0; transform: translateY(8
 @media (max-width: 599px) { .sticker--ny { padding-inline: 26px; } .sticker--ny .sticker__big { font-size: var(--t-18); } }
 /* The Spanish slogan is twice as long: a size down on wide screens keeps the estimate box on the first screen. */
 @media (min-width: 900px) { html[lang="es"] .page-home .hero .display { font-size: clamp(var(--t-36), 3.5vw, 3.25rem); } }
+/* Keyboard focus: the decals draw their trim with an outline, so they need their own focus ring. */
+.sticker:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; box-shadow: 0 0 0 10px var(--fpc-yellow), 0 14px 26px -12px rgba(38, 20, 10, .75); }
