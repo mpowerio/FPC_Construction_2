@@ -54,3 +54,17 @@ test('service pages list exactly the towns the home page publishes', () => {
   const banks = [...home.matchAll(/<div class="bank">.*?<ul>(.*?)<\/ul>/g)].map((m) => [...m[1].matchAll(/<li[^>]*>(?:<span>)?([^<]+)/g)].map((x) => x[1].trim()));
   assert.deepEqual(banks, [TOWNS.sc, TOWNS.ga]);
 });
+test('drainage pages say sites under one acre can still need a stormwater permit, and send readers to SCDES', () => {
+  const href = 'https://des.sc.gov/programs/bureau-water/stormwater/stormwater-construction-activities/less-1-acre-land-disturbance';
+  const pages = [
+    ['services/drainage-site-work/index.html', /less than one acre can also need coverage when it is part of a larger common plan of development or sale that disturbs one acre or more in total/, /before work starts, even if it is under one acre/],
+    ['es/servicios/drenaje-terreno/index.html', /menos de un acre también puede necesitarlo si es parte de un plan común más grande de urbanización o venta que en total remueve un acre o más/, /Antes de empezar.*aunque sea menos de un acre/],
+  ];
+  for (const [file, commonPlan, beforeWork] of pages) {
+    const permit = [...read(file).matchAll(/<p>((?:(?!<\/p>).)*)<\/p><a class="textlink" href="([^"]*)"/g)].find((m) => m[1].includes('SCDES') && m[1].includes('acre'));
+    assert.ok(permit, `${file} has no SCDES paragraph`);
+    assert.match(permit[1], commonPlan, file);
+    assert.match(permit[1], beforeWork, file);
+    assert.equal(permit[2], href, `${file} does not link the SCDES page for sites under one acre`);
+  }
+});

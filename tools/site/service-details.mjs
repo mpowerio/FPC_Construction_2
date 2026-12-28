@@ -4,14 +4,14 @@
 // Truth rules for this file:
 // - Scope stays inside what the site already publishes. No years, job counts, ratings, licenses or insurance wording.
 // - A permit statement is allowed only with the official page it came from (`href`). Re-check it before editing.
-//   Sources read 2026-12-24.
+//   Sources read 2026-12-24; stormwater (with CGP 2026 §1.3.1.A) 2026-12-27.
 // - Spanish here is a DRAFT until a native speaker reads it (SERVICE_PENDING_ES below).
 
 const SCDES_SEPTIC = 'https://des.sc.gov/permits-regulations/septic-tanks/permits-licenses/septic-tanks-residential-single-home-builder';
 const GA_SEPTIC_RULES = 'https://dph.georgia.gov/document/publication/envhealthonsiteruleschapter511-3-1jan2016pdf/download';
 const SC811 = 'https://sc811.com/homeowners/';
 const GA811 = 'https://georgia811.com/';
-const SCDES_STORMWATER = 'https://des.sc.gov/programs/bureau-water/stormwater';
+const SCDES_UNDER_ACRE = 'https://des.sc.gov/programs/bureau-water/stormwater/stormwater-construction-activities/less-1-acre-land-disturbance';
 const SCDOT_ACCESS = 'https://www.scdot.org/content/dam/scdot-legacy/business/pdf/accessmgt/trafficengineering/ARMS_2008%20(Update%207-8-2025).pdf';
 
 export const details = {
@@ -73,7 +73,7 @@ export const details = {
       permits: [
         { text: 'South Carolina: file a request with SC811 at least three business days before you start digging. The day you file, weekends and holidays do not count. The service is free.', label: 'Read SC811 for homeowners', href: SC811 },
         { text: 'Georgia: contact Georgia 811 before you dig, and check its site for how much notice it needs.', label: 'Visit Georgia 811', href: GA811 },
-        { text: 'South Carolina: clearing, grading, excavation or demolition that disturbs one acre or more of land needs stormwater permit coverage from SCDES. This is the South Carolina rule; in Georgia, ask the county what applies.', label: 'Read the SCDES stormwater page', href: SCDES_STORMWATER },
+        { text: 'South Carolina: clearing, grading, excavation or demolition that disturbs one acre or more of land needs stormwater permit coverage from SCDES. A site that disturbs less than one acre can also need coverage when it is part of a larger common plan of development or sale that disturbs one acre or more in total. Check the SCDES requirements for your site before work starts, even if it is under one acre. This is the South Carolina rule; in Georgia, ask the county what applies.', label: 'Read SCDES guidance for sites under one acre', href: SCDES_UNDER_ACRE },
       ],
       faqs: [
         ['Why does my yard stay wet after rain?', 'Common causes are ground that slopes toward the house or has a low spot, packed or clay soil, and water arriving from higher ground. The fix depends on which one it is.'],
@@ -93,7 +93,7 @@ export const details = {
       permits: [
         { text: 'Carolina del Sur: presente su solicitud a SC811 por lo menos tres días hábiles antes de excavar. No cuentan el día en que la presenta, los fines de semana ni los feriados. El servicio es gratis.', label: 'Ver SC811 para propietarios (en inglés)', href: SC811 },
         { text: 'Georgia: avise a Georgia 811 antes de excavar y revise en su sitio con cuánta anticipación.', label: 'Visitar Georgia 811 (en inglés)', href: GA811 },
-        { text: 'Carolina del Sur: la limpieza, nivelación, excavación o demolición que remueve la tierra en un acre o más necesita un permiso de aguas pluviales de SCDES. Esta es la regla de Carolina del Sur; en Georgia, pregunte en el condado.', label: 'Ver la página de SCDES (en inglés)', href: SCDES_STORMWATER },
+        { text: 'Carolina del Sur: la limpieza, nivelación, excavación o demolición que remueve la tierra en un acre o más necesita un permiso de aguas pluviales de SCDES. Un terreno donde se remueve menos de un acre también puede necesitarlo si es parte de un plan común más grande de urbanización o venta que en total remueve un acre o más. Antes de empezar, consulte en SCDES los requisitos de su terreno, aunque sea menos de un acre. Esta es la regla de Carolina del Sur; en Georgia, pregunte en el condado.', label: 'Ver la guía de SCDES para menos de un acre (en inglés)', href: SCDES_UNDER_ACRE },
       ],
       faqs: [
         ['¿Por qué mi patio sigue mojado después de llover?', 'Las causas comunes son un terreno inclinado hacia la casa o con una parte baja, tierra compactada o de arcilla, y agua que llega desde un terreno más alto. La solución depende de cuál sea.'],
