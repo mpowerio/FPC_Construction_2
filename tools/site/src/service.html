@@ -9,6 +9,7 @@
 {{> icons}}
 {{> header}}
 <main id="main">
+  {{v.holdBanner}}
   <section class="svc-hero" aria-labelledby="h1">
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="{{v.home}}">FPC Construction</a><span aria-hidden="true">/</span><a href="{{v.home}}#services">{{t.crumb.services}}</a><span aria-hidden="true">/</span><span aria-current="page">{{t.service.label}}</span></nav>
@@ -21,9 +22,7 @@
             <a class="hero__call num" href="tel:+18038849305"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>(803) 884-9305</a>
           </div>
         </div>
-        <div class="svc-hero__media">
-          <figure class="bezel"><div class="frame">{{v.servicePhoto}}</div></figure>
-        </div>
+        {{v.serviceMedia}}
       </div>
     </div>
   </section>
@@ -33,11 +32,14 @@
       <div class="svc-sections">
         <section class="svc-section" data-reveal><h2 class="h2">{{t.service.detail.h}}</h2><p>{{t.service.detail}}</p></section>
         <section class="svc-section" data-reveal><h2 class="h2">{{t.service.scope.h}}</h2><p>{{t.service.scope}}</p></section>
+        {{v.serviceBefore}}
         <section class="svc-section" data-reveal><h2 class="h2">{{t.service.prepare.h}}</h2><p>{{t.service.prepare}}</p></section>
         <section class="qa panel" data-reveal>
           <h3>{{t.service.question}}</h3>
           <p>{{t.service.answer}}</p>
         </section>
+        {{v.jobs}}
+        {{v.serviceAfter}}
       </div>
       <aside class="svc-aside">
         <div class="aside-card panel">
@@ -49,7 +51,7 @@
         </div>
         <div class="aside-list">
           <h2>{{t.service.area.h}}</h2>
-          <p class="muted">{{t.service.area.p}}</p>
+          {{v.townList}}
           <a class="textlink" href="{{v.home}}#area"><span class="textlink__label">{{t.nav.area}}</span>{{tnub}}</a>
         </div>
         <div class="aside-list">

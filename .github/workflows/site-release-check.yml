@@ -43,6 +43,8 @@ jobs:
         run: node tools/site/excavator.browser.mjs
       - name: Holiday decals cover nothing, shift nothing, and are absent without JavaScript
         run: node tools/site/decal.browser.mjs
+      - name: Finished-job privacy rules, porches HOLD, service-area list
+        run: node --test tools/site/local-search.test.mjs
       - name: Bilingual SMS policies
         run: node --test tools/site/policies.test.mjs
       - name: Prove release guard rejects planted placeholders

@@ -439,7 +439,7 @@ const V3_HOME = {
     'section.work3': 'From the job site', 'section.story': 'From a customer', 'section.services3': 'Main services',
     'tag.concrete': 'Concrete', 'tag.septic': 'Septic', 'tag.site': 'Site work',
     'crumb.services': 'Services',
-    'svc.aside.p': 'Filemon looks at the site in person. The estimate is free, and you see the price before any work starts.',
+    'svc.aside.p': 'Filemon looks at the site in person. The estimate is free and in writing, and you see the price before any work starts.',
   },
   es: {
     'meta.title': 'FPC Construction | Sépticos, concreto, obras comerciales y públicas en North Augusta, SC',
@@ -459,7 +459,7 @@ const V3_HOME = {
     'section.work3': 'Desde la obra', 'section.story': 'De un cliente', 'section.services3': 'Servicios principales',
     'tag.concrete': 'Concreto', 'tag.septic': 'Séptico', 'tag.site': 'Terreno',
     'crumb.services': 'Servicios',
-    'svc.aside.p': 'Filemon revisa el lugar en persona. El estimado es gratis y usted ve el precio antes de empezar cualquier trabajo.',
+    'svc.aside.p': 'Filemon revisa el lugar en persona. El estimado es gratis y por escrito, y usted ve el precio antes de empezar cualquier trabajo.',
   },
 };
 Object.assign(common.en, V3_COMMON.en); Object.assign(common.es, V3_COMMON.es);
